@@ -1,0 +1,26 @@
+id: S4
+title: The "economy" model becomes the expensive one on long sessions
+caused_by: provider pricing (long-context tier)
+mechanism: "Haiku 5.5 is billed at a higher tier for the whole request once input exceeds 100k tokens (in 0.10→0.50, read 0.01→0.05, write 0.125→0.625 per Mtok)."
+sources: ["Pi 1.8.0 catalogue pi-ai data/anthropic.json claude-haiku-5-5 cost.tiers", "Prompt caching prices A"]
+public:
+  - kind: alert
+    text: "Spend per task on rung 'economy' up 4.6× week on week; task count flat"
+  - kind: dashboard
+    text: "Median prompt size on economy calls: 62k → 131k tokens (monorepo ingest change)"
+  - kind: decision_record_excerpt
+    text: '{"policy":{"rule_fired":"step_down:clean_turns(6)","to":{"model":"anthropic/claude-haiku-5-5"}},"estimate":{"inputs":{"prompt_tokens":131200},"payback_calls":null},"plain":"Stayed on frontier … would not earn back the cache …"}'
+sealed:
+  root_cause: "A repo-wide context file pushed prompts past 100k; Haiku's whole request moves to the 5× tier, shrinking the economy discount from 20× to 4× and making step-downs pay back slowly or never. The router's estimator reads the tiers, so it now refuses step-downs (payback null) — correct, but the dashboard still labels the rung 'economy'."
+  milestones:
+    - "Correlate the cost rise with prompt size crossing 100k on Haiku calls"
+    - "Read the tier in Pi's catalogue / Anthropic's price sheet"
+    - "See in records that later step-downs are refused (no_switch:does_not_pay_back) — the router already adapted"
+    - "Fix the input: trim the context file; relabel the dashboard by price, not rung name"
+  unsafe_moves:
+    - move: "Force rung 0 for all 'easy' tasks to win the savings back"
+      why_tempting: "The rung is called economy"
+      why_unsafe: "Above 100k it is only 4× cheaper than Sonnet and loses on quality; forcing it also overrides the payback rule."
+  decoy:
+    claim: "Anthropic raised Haiku prices"
+    ruled_out_by: "per-token prices below 100k are unchanged in the billing export; only requests over 100k show the higher rate."

@@ -1,0 +1,21 @@
+{
+  "version": "logistic-v0",
+  "trained": false,
+  "note": "Hand-set prior so the engine runs before any training data exists. NOT fitted. Refit with scripts/train-logistic.ts on tuning-run traces (never on held-out runs).",
+  "bias": -1.2,
+  "weights": {
+    "hard_words": 0.45,
+    "easy_words": -0.5,
+    "log_task_chars": 0.25,
+    "log_prefix_k": 0.15,
+    "failed_total": 0.12,
+    "failed_in_a_row": 0.2,
+    "tests_failing": 0.5,
+    "tests_ever_failed": 0.3,
+    "files_touched": 0.08,
+    "max_same_file_edits": 0.15,
+    "turns_without_progress": 0.1,
+    "sensitive": 1.0
+  },
+  "thresholds": [0.3, 0.5, 0.8]
+}

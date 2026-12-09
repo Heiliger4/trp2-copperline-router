@@ -1,0 +1,69 @@
+# World: Copperline's agent platform (as its operators see it), December 2026.
+# Plain YAML authored for the Sim Hours "Author" page. Load via Import & check; see interim/ADMISSION.md.
+world:
+  name: Copperline agent platform
+  company: Copperline, a payments company in Toronto; 220 engineers
+  date: 2026-12-07
+
+  people:
+    - id: vp-eng
+      role: VP of Engineering
+      cares_about: agent bill (doubled in two quarters), failed tasks, engineer trust
+    - id: tooling-lead
+      role: Internal Tooling lead (owns Pi rollout, the router plugin, the policy file)
+      on_call: weekdays
+    - id: tooling-eng
+      role: Tooling engineer (maintains engines, decision records, the cost dashboard)
+    - id: payments-eng
+      role: Payments team engineer (works under services/payments/, refunds and FX rounding)
+    - id: identity-eng
+      role: Identity team engineer (works under auth/)
+    - id: finops
+      role: FinOps analyst (reconciles provider invoices with the cost dashboard)
+
+  systems:
+    pi:
+      what: Pi coding agent @earendil-works/pi-coding-agent 1.8.0, run in per-engineer dev containers (no prompts by design; plugins have full access)
+      owner: tooling-lead
+      behaviour:
+        - "Builds the system prompt, tool list and history; resends the whole conversation every call (Pi extensions)"
+        - "Virtual model route() runs before every request; returns physical model + thinking level (Pi virtual-models)"
+        - "Drops other models' thinking blocks when replaying history after a switch (Pi virtual-models; brief)"
+        - "Auto-compaction when context > window − reserveTokens (16384); checks the ROUTED model's window, so it can compact after route() returned (observed: evidence/e2e/compaction)"
+        - "Compaction rewrites the prompt head: every provider cache is lost (Pi compaction docs; observed cacheRead 0 after reset)"
+        - "Records sub-agent usage as separate `usage` entries, not assistant messages (Pi session-format)"
+    router_plugin:
+      what: copperline-router v1.0.0 — virtual model copperline/auto + delegate_subtask tool
+      owner: tooling-lead
+      parts:
+        policy_file: policy/copperline-policy.yaml v1.0.0 (ladder of 4 rungs, floors for payments/ and auth/, step rules, no-switch rules, $3/task ceiling, 45 s latency target)
+        engines: [rules (no LLM, default), logistic (no LLM, untrained prior), jev (hosted classifier; not configured at Copperline yet)]
+        decision_records: "<session>/../copperline/<task>.decisions.jsonl — one JSON line per decision: engine inputs/output, rule fired, stay/switch estimate, reported usage, outcome"
+        commands: ["/route (explain last decisions)", "/route off (pin to anthropic/claude-sonnet-5-5)", "/route receipt"]
+        receipt: end of each task — model mix, cost, cache hit rate, ESTIMATED cost if pinned to Sonnet
+    providers:
+      - id: anthropic
+        models: {economy: claude-haiku-5-5, frontier: claude-sonnet-5-5}
+        prices_per_mtok: {haiku-5-5: "in 0.10 / out 0.50 / cache read 0.01 / write 0.125; above 100k input: in 0.50, read 0.05, write 0.625", sonnet-5-5: "in 2.00 / out 10.00 / read 0.10 / write 2.50"}
+        cache: "explicit cache_control breakpoints; ~5 min lifetime (1 h optional at higher write price); read 0.05× base, write 1.25× base; changing thinking parameters invalidates message breakpoints (Prompt caching prices A)"
+        usage_report: "input_tokens, cache_read_input_tokens, cache_creation_input_tokens"
+        context_window: 1000000
+      - id: openai
+        models: {standard: gpt-6.1-terra}
+        prices_per_mtok: {gpt-6.1-terra: "in 1.00 / out 5.00 / cache read 0.05 (catalogue lists write 1.25)"}
+        cache: "automatic prefix caching, minutes of lifetime, reported as prompt_tokens_details.cached_tokens (Prompt caching prices B); effort changes keep the cache only when sent as configuration_update (Pi models-configuration: supportsMidConvoEffort)"
+        context_window: 272000
+    gateway: none — Pi calls providers directly; no session pinning layer
+    ci: GitHub Actions runs each repo's tests on agent-made PRs; owner platform team
+    cost_dashboard:
+      what: Grafana board "Agent spend" fed nightly from (a) Harbor/agent run summaries (agent_result.cost_usd) and (b) provider billing exports
+      owner: tooling-eng
+      panels: [spend per day by provider, spend per task, cache hit rate, switches per task, routed-model mix]
+    traces_store: decision records and receipts shipped to an S3 bucket "agent-traces/" hourly; owner tooling-eng
+    evaluation: Harbor 0.28.0 + SWE-rebench; configurations A (Sonnet pinned), B (Haiku pinned), Best (router)
+
+  normal_readings:
+    cache_hit_rate_best: "70–90% on long sessions (prefix reads dominate)"
+    switches_per_task_best: "0–3"
+    median_call_latency: "8–25 s"
+    cost_per_task_best: "$0.20–$1.50 (estimate before held-out runs)"

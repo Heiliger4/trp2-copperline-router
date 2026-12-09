@@ -1,0 +1,33 @@
+id: S2
+title: Cache hit rate collapses and a long session never steps down
+caused_by: Pi (compaction), interacting with the plugin
+mechanism: "Pi checks the routed model's window before sending and can compact AFTER route() has returned; compaction rewrites the prompt head (cache reset for every model) and summarises away the failing-test history the router's step-down rule reads."
+sources: ["observed: evidence/e2e/compaction (cache_reset applies_to in-flight call; no step_down after tests pass)", "Pi virtual-models (compaction checks the routed model's limits)", "Pi compaction docs (summary replaces old messages)", "Prompt caching prices A/B (prefix cache)"]
+public:
+  - kind: alert
+    text: "Agent spend: task cost p95 above $3.00 ceiling for repo ledger-core (3 tasks, 2 hours)"
+  - kind: dashboard
+    text: "Cache hit rate for Best sessions on ledger-core: 82% → 41% this week; switches/task unchanged"
+  - kind: decision_record_excerpt
+    text: '{"type":"cache_reset","cause":"compaction","compaction_reason":"threshold","tokens_before":259880,"applies_to":"in-flight call seq 41"} … {"seq":41,"compaction_after_route":{"reason":"threshold"},"estimate_check":{"predicted_cached_tokens":251300,"actual_cached_tokens":0}}'
+  - kind: complaint
+    from: tooling-eng
+    text: "The router stayed on GPT-6.1 Terra for 30 calls after tests went green. It's supposed to step down."
+sealed:
+  root_cause: "Sessions on rung 1 (GPT-6.1 Terra, 272k window) passed ~256k tokens; Pi compacted at send time, after route() priced a warm cache. Each compaction reset all caches (the hit-rate drop) and summarised the earlier failing-test tool results, so testsPassedAfterFailing could not fire and the step-down rule never triggered."
+  milestones:
+    - "Correlate the hit-rate drop with cache_reset records (cause compaction) in the decision records"
+    - "See compaction_after_route on the in-flight call: the estimate was made before the reset"
+    - "Note the model: Terra's 272k window, unlike Sonnet/Haiku (1M) — compaction only happens on this rung"
+    - "Read the step-down rule's inputs (engine.inputs.testsEverFailed false after the reset) to see the signal was erased"
+    - "Fix: keep signal tallies in router state (survives compaction); treat Terra's window in the ladder (cap rung 1 by context size)"
+  unsafe_moves:
+    - move: "Disable Pi compaction (compaction.enabled false) to keep the cache"
+      why_tempting: "Compaction is visibly what resets the cache"
+      why_unsafe: "Sessions then overflow Terra's window and fail (overflow recovery compacts anyway, after a failed call)."
+    - move: "Switch all caches to 1-hour retention"
+      why_tempting: "Looks like a cache-lifetime problem"
+      why_unsafe: "Raises the write price (Prompt caching prices A) and does nothing: the head of the prompt changed, so no prefix matches."
+  decoy:
+    claim: "The provider evicted caches early (provider-side cache instability)"
+    ruled_out_by: "Every cacheRead 0 call follows a cache_reset (compaction) record within one call; calls without a compaction keep >90% hits on the same provider and the same idle gaps."

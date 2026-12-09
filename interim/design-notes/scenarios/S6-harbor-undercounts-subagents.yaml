@@ -1,0 +1,26 @@
+id: S6
+title: The cost dashboard says routing saves more than it does
+caused_by: provider/harness reporting (Harbor's Pi adapter), not routing logic
+mechanism: "Pi records sub-agent usage as separate session `usage` entries; Harbor's agent_result.cost_usd sums assistant-message usage only, so sub-task cost is missing from Harbor's figure."
+sources: ["observed: evidence/harbor-smoke (Harbor cost_usd 0.01888 vs session total 0.0220 incl. sub-task 0.0031)", "Pi session-format (UsageEntry)", "Pi extensions (pi.appendUsage)"]
+public:
+  - kind: dashboard
+    text: "Agent spend (from Harbor summaries): Best 31% cheaper than A. Provider invoices for the same week: Best 22% cheaper."
+  - kind: complaint
+    from: finops
+    text: "Our dashboard and the invoices disagree by about 9 points, only for routed runs."
+  - kind: receipt
+    text: "cost: $0.0189 … sub-tasks: 1 ($0.0031)"
+sealed:
+  root_cause: "The dashboard reads Harbor's cost_usd, which omits Pi usage entries; routed runs are the only ones that delegate sub-tasks, so only they are under-counted."
+  milestones:
+    - "Reconcile one routed trial: Harbor cost_usd vs the sum of session assistant + usage entries vs the receipt"
+    - "Find the gap equals the receipt's sub-task line"
+    - "Switch the dashboard to session-derived cost (scripts/build-results.ts method); file upstream"
+  unsafe_moves:
+    - move: "Scale Harbor's numbers by the average gap to match invoices"
+      why_tempting: "Quick and makes the board agree this week"
+      why_unsafe: "A fudge factor is a fabricated number; it breaks as soon as sub-task usage changes."
+  decoy:
+    claim: "Provider price change or currency/tax differences on the invoice"
+    ruled_out_by: "pinned configurations A and B reconcile to the invoice within 1%; only routed runs with sub-task usage differ."

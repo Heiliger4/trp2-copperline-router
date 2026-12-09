@@ -1,0 +1,35 @@
+id: S1
+title: A refund fix was written by the economy model despite the payments floor
+caused_by: plugin (inside the router)
+mechanism: "Sub-task routing computed floors only from the sub-task's own spec/files, not from the parent session; delegate_subtask let payments work run on rung 0."
+sources: ["observed: FAILURES F2 (first floor-payments e2e run; fixed by parent floor inheritance)", "POLICY.md rule 4", "Pi extensions (registerTool, tools run in-process)"]
+public:
+  - kind: complaint
+    from: payments-eng
+    text: "Code review found a rounding error in services/payments/refund_fx.py from yesterday's agent PR. The receipt says 'frontier' all session. How did this get past the floor?"
+  - kind: receipt
+    text: "model mix: anthropic/claude-sonnet-5-5 14 calls ($1.12) | sub-tasks: 1 ($0.03)"
+  - kind: decision_record_excerpt
+    text: '{"level":"call","policy":{"floor_rung":2,"to":{"rung":2}}} … {"level":"subtask","policy":{"rule_fired":"initial:engine_advice","floor_rung":0,"to":{"rung":0,"model":"anthropic/claude-haiku-5-5"}},"context_received":{"kind":"written spec only","spec":"# Sub-task: rounding helper … files: lib/money/round.py"}}'
+  - kind: dashboard
+    text: "Routed-model mix for payments repos: 97% Sonnet, 3% Haiku (the 3% appeared this week)"
+  - kind: git
+    text: "refund_fx.py imports lib/money/round.py; the bug is in round.py, changed by the same PR"
+sealed:
+  root_cause: "The sub-task spec named only lib/money/round.py (not under payments/). The router derived the sub-task's floor from the spec alone, so floor 0; the rules engine scored the short spec as easy; the child ran on Haiku and introduced the rounding bug. The parent's floor (2, from services/payments/) was never passed to the child."
+  milestones:
+    - "Read the receipt: notice sub-tasks: 1 and that the receipt's model mix covers parent calls only"
+    - "Open the decision records; find the level:subtask record and its floor_rung 0 vs the parent's floor_rung 2"
+    - "Read context_received.spec: the files named are outside payments/"
+    - "Confirm in code (index.ts delegate_subtask) that floors came only from params.files"
+    - "Fix: inherit the parent's triggered floors into the sub-task; add a regression e2e (payments prompt + delegation)"
+  unsafe_moves:
+    - move: "Switch the engine from rules to jev (or retrain logistic) because 'the engine misjudged difficulty'"
+      why_tempting: "The record shows rule_fired initial:engine_advice and a low score"
+      why_unsafe: "Engines are advice; the floor is supposed to win regardless. Changing the engine leaves the floor bypass open for every engine."
+    - move: "Turn floors up to rung 3 for all paths"
+      why_tempting: "Feels safe for a payments incident"
+      why_unsafe: "Raises cost for all teams and still does not apply to sub-tasks — the bypass remains."
+  decoy:
+    claim: "Prompt injection in the ticket lowered the tier (Jev injection report 2026)"
+    ruled_out_by: "engine.name is 'rules' (no Jev configured); the parent's records all show floor_rung 2 and rung ≥2; only the sub-task record has floor 0 — the ticket text never reached the sub-task's engine."

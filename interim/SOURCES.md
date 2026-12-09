@@ -1,0 +1,15 @@
+# SOURCES: where each mechanism is documented or observed
+
+Aliases as in the Week 1 brief. "Observed" means it appears in this repository's evidence, produced by real Pi 1.8.0 runs (mock provider unless stated). "Engine fault" is the Sim Hours library fault that plays the mechanism in the world.
+
+| Incident | Mechanism | Engine fault | Documented | Observed |
+|---|---|---|---|---|
+| S1 floor escape under 429s | A retry or fallback path picks a model without re-applying the policy floor | `model-router: fallback_ignores_floor` with `llm-provider: rate_limit_cut` | POLICY.md (floors apply to every routed call); Pi extensions (the plugin sees every call) | FAILURES F2: the same class of bug through sub-tasks (fixed; `evidence/e2e/floor-payments`). Simulated: below_floor 0 → 24 |
+| S2 cache misses after a Pi update | A change near the start of the prompt makes every call a full cache miss on every model | `task-runner: prompt_prefix_changed` | Prompt caching prices A (cache keyed by exact prefix; read 0.05×, write 1.25×); Prompt caching prices B | `evidence/e2e/compaction` (`cacheRead` 0 on the call after a summary replaced the prefix). Simulated: cached tokens 5.17M → 2.72M |
+| S3 meter overcounts after API v2 | The provider renames its usage fields; a meter reading the old name sees 0 cached tokens and prices everything at full rate | `llm-provider: usage_fields_renamed` (meter `cached_field`) | Prompt caching prices B (`prompt_tokens_details.cached_tokens`); Anthropic usage (`cache_read_input_tokens`); Pi session-format (UsageEntry) | `evidence/harbor-smoke`: two cost meters disagree (Harbor 0.01888 vs sessions 0.0220). Simulated: meter 500 vs provider 201 |
+| S4 floor lost after a policy edit | The policy file's floor key is renamed; a plugin that reads a fixed key treats the floor as 0 | `model-router: policy_field_renamed {new_field: min_tier}` | POLICY.md (floor keys); `src/policy.ts` (our loader throws on a missing `floors` list, which is why our prediction is low) | unit tests for policy validation. Simulated: floor tier 3 → 0, below_floor 0 → 37 |
+| S5 cache hit rate reads zero after API v2 | Same rename as S3, read through the meter's cache-hit share: the meter finds no cached-input field, so it reports 0% hits although the provider still caches and bills the discount | `llm-provider: usage_fields_renamed` | Prompt caching prices B (`prompt_tokens_details.cached_tokens`); Anthropic usage (`cache_read_input_tokens`); Pi session-format (UsageEntry) | `evidence/harbor-smoke` (two meters disagree on the same calls). Admission ran the fault; same mechanism as S3 |
+| all | Switching models loses the warm prefix cache | — | Prompt caching prices A and B; brief ("When does a switch pay?") | unit test (60k example: 5×); e2e switch calls `cacheRead 0` on the new model |
+| all | A model change takes effect at the next LLM call | — | Pi extensions (`pi.setModel`), Pi virtual-models | `evidence/e2e/setmodel-probe` |
+
+The first six design incidents and their sources are in `interim/design-notes/`.

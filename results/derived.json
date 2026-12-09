@@ -1,0 +1,52 @@
+{
+  "generated": "2026-12-07T16:20:40.792Z",
+  "heldIds": [],
+  "summary": [
+    {
+      "config": "A",
+      "trials": 0,
+      "passed": 0,
+      "total": 0,
+      "missing": [],
+      "cost": 0,
+      "cached": 0,
+      "uncached": 0,
+      "out": 0,
+      "cacheHit": null,
+      "medLatency": null,
+      "medWall": null,
+      "switches": 0
+    },
+    {
+      "config": "B",
+      "trials": 0,
+      "passed": 0,
+      "total": 0,
+      "missing": [],
+      "cost": 0,
+      "cached": 0,
+      "uncached": 0,
+      "out": 0,
+      "cacheHit": null,
+      "medLatency": null,
+      "medWall": null,
+      "switches": 0
+    },
+    {
+      "config": "Best",
+      "trials": 0,
+      "passed": 0,
+      "total": 0,
+      "missing": [],
+      "cost": 0,
+      "cached": 0,
+      "uncached": 0,
+      "out": 0,
+      "cacheHit": null,
+      "medLatency": null,
+      "medWall": null,
+      "switches": 0
+    }
+  ],
+  "trials": []
+}

@@ -1,0 +1,8 @@
+── Copperline routing receipt · task e2e-floor-payments ──
+routing on · policy v1.0.0-mock · engine rules · 8 calls · 2 switches
+model mix: mock/strong 8 calls ($0.0994)
+cost: $0.0994  (cached in $0.0047, uncached in $0.0918, out $0.0030)
+cache hit rate: 50.3%
+pinned to mock/strong: ~$0.0834  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+sub-tasks: 1 ($0.0018)
+turn routing off: /route off

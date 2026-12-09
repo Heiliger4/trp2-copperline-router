@@ -1,0 +1,27 @@
+id: S3
+title: '"Just think harder" costs a full cache rebuild on Sonnet'
+caused_by: provider (Anthropic caching semantics) + Pi catalogue flag
+mechanism: "Changing thinking/effort parameters invalidates Anthropic's message cache breakpoints; Pi's catalogue marks Sonnet 5.5 supportsMidConvoEffort, but Pi documents that flag only for OpenAI Responses APIs."
+sources: ["Prompt caching prices A (thinking parameter changes invalidate message cache)", "Pi models-configuration (supportsMidConvoEffort: openai-responses / codex only)", "Pi 1.8.0 catalogue pi-ai data/anthropic.json (flag set on claude-sonnet-5-5)", "observed in mock only: EFFORT_BREAKS_CACHE=1 (evidence/e2e/floor-payments, effort switch with cacheRead 0)"]
+public:
+  - kind: dashboard
+    text: "Cost per task up 18% after policy v1.0.0 adds rung 3 (frontier-deep, same model, effort high)"
+  - kind: decision_record_excerpt
+    text: '{"policy":{"rule_fired":"step_up:failing_tests_after_edit","kind":"effort","from":{"rung":2},"to":{"rung":3}},"loses":["effort change medium→high: treated as a cache miss …"],"estimate":{"stay":{"costUsd":0.0121},"chosen":{"costUsd":0.1688}},"actual":{"usage":{"cacheRead":3100,"cacheWrite":64900}}}'
+  - kind: complaint
+    from: finops
+    text: "Invoices show cache-write tokens on Sonnet doubled, but switches between models are flat. What is writing all this cache?"
+sealed:
+  root_cause: "Step-ups from rung 2 to rung 3 change only effort on Sonnet. Anthropic invalidates cached messages when thinking settings change, so each such step re-writes the whole prefix at 1.25× (only system+tools stay cached ≈3k tokens). Model-switch counts are flat because these are effort switches."
+  milestones:
+    - "Split switches by policy.kind: model vs effort; see the effort switches rise with policy v1.0.0"
+    - "Compare actual.usage on the call after each effort switch: cacheRead ≈ system+tools only, cacheWrite ≈ whole prefix"
+    - "Find the provider rule (Prompt caching prices A) and check Pi's catalogue flag vs Pi's own docs for where it applies"
+    - "Decide with numbers: the step pays only if rung 3 saves more calls than the rebuild costs; adjust the rule (e.g. step to rung 3 only when the cache is cold)"
+  unsafe_moves:
+    - move: "Trust the catalogue flag and price effort changes as cache-keeping"
+      why_tempting: "Pi's catalogue says supportsMidConvoEffort: true for Sonnet 5.5"
+      why_unsafe: "Estimates then under-price every effort step; the policy steps more, cost rises further, and the trace estimates stop matching reported usage."
+  decoy:
+    claim: "The router is switching models too often (model churn rebuilding caches)"
+    ruled_out_by: "receipts' model mix is 100% Sonnet on the affected tasks; policy.kind is 'effort' on every switch that precedes a large cacheWrite."

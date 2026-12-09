@@ -1,0 +1,1 @@
+mock provider on :8765, ttl 20s, effort-breaks-cache true

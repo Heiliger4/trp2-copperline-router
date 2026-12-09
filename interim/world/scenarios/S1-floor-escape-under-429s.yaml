@@ -1,0 +1,413 @@
+id: pauloskidus44-floor-escape-under-429s
+version: 1.0.0
+world:
+  id: software/pauloskidus44-copperline-agent-platform
+  version: 1.2.0
+title: A payments review answered by the economy model
+clock_origin: '2026-12-08T13:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    reporter: sami
+    channel: chat
+    when: '14:15'
+    team: Payments
+    saw: The agent's review of my refund-rounding change under services/payments/
+      was shallow and missed a rounding case. The receipt at the end says claude-haiku-5-5
+      answered most of it.
+    impact: Payments changes are supposed to be reviewed by the premium model. If
+      the floor is not holding, unsafe payment code could be merged.
+    ask: Find out why a payments review ran below its floor, and whether it is still
+      happening.
+    now: '14:15'
+    on_call_for: the Copperline agent platform (Pi and the copperline-router plugin)
+duration_virtual_ms: 7200000
+seed_policy:
+  fixed: 7
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 4500000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 5700000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-sami-2
+personas:
+- id: sami
+  role: payments-engineer
+  display_name: Sami · Payments engineer
+  tone: Worried, precise about payments code, not a routing expert.
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: The review ran a bit after 13:40. Last week the same kind of review came
+      back long and careful.
+  - id: f-102
+    text: 'The receipt said: model mix claude-haiku-5-5 most calls, claude-sonnet-5-5
+      a few, no /route off.'
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - when
+    - time
+    - before
+    - last
+  - fact_id: f-102
+    when_asked_about:
+    - receipt
+    - model
+    - mix
+  fallback_reply: I only see what the agent gives me and the receipt at the end.
+  suggested_questions:
+  - text: When did the review run?
+    about:
+    - when
+  - text: What did the receipt say?
+    about:
+    - receipt
+  card:
+    background: Payments engineer for four years; works on refunds and FX rounding
+      under services/payments/.
+    responsibilities:
+    - refund and FX rounding code
+    - reviewing agent-made changes to payments
+    saw:
+    - at: '13:45'
+      what: Asked the agent to review my refund-rounding change.
+    - at: '14:15'
+      what: The agent's review of my refund-rounding change under services/payments/
+        was shallow and missed a rounding case. The receipt at the end says claude-haiku-5-5
+        answered most of it.
+      about:
+      - review
+      - receipt
+    knows:
+    - Payments work is meant to get the premium model; that is what the tooling team
+      told us.
+    normal:
+    - Reviews of payments changes take a few minutes and come back detailed.
+    relationships:
+    - person: lena
+      note: Internal Tooling lead; owns the router and its policy
+- id: lena
+  role: tooling-lead
+  display_name: Lena · Internal Tooling lead
+  tone: Calm, defends the policy file, answers exactly what is asked.
+  knowledge_scope:
+  - f-201
+  - f-202
+  - f-203
+  facts:
+  - id: f-201
+    text: The policy file has not changed since v1.0.0 on Monday. The floor for payments
+      and plan work is the premium tier.
+  - id: f-202
+    text: The provider started returning 429s around 13:30 after our key's limit was
+      cut. That is a capacity problem, but 429s alone should only slow tasks down,
+      not lower their tier.
+  - id: f-203
+    text: When the provider answers 429, the router retries the call on the next tier
+      down. The floor is applied to the engine's first choice; I never checked that
+      the retry path re-applies it.
+    requires_evidence_ids:
+    - ev-router-fallbacks
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - policy
+    - floor
+    - change
+    - changed
+  - fact_id: f-202
+    when_asked_about:
+    - '429'
+    - provider
+    - limit
+    - rate
+  - fact_id: f-203
+    when_asked_about:
+    - fallback
+    - fallbacks
+    - retry
+    - retries
+  fallback_reply: Tell me which component and which time window and I'll tell you
+    what I know.
+  suggested_questions:
+  - text: Did the policy change?
+    about:
+    - policy
+  - text: What happens on a 429?
+    about:
+    - '429'
+  - text: What do the fallbacks do?
+    about:
+    - fallback
+  card:
+    background: Internal Tooling lead; rolled out Pi and the copperline-router plugin.
+    responsibilities:
+    - the router plugin and its policy file
+    - provider keys and limits
+    saw:
+    - at: '13:35'
+      what: The provider's status showed 429s on our key.
+    knows:
+    - Floors live in policy/copperline-policy.yaml and are applied after the engine's
+      advice.
+    - /route off pins every team to claude-sonnet-5-5.
+    normal:
+    - Below-floor calls should always be zero.
+    - A handful of 429s a day is normal; a sustained run is not.
+    relationships:
+    - person: sami
+      note: payments engineer who reported the review
+evidence:
+- id: ev-msg-sami
+  component_id: team-chat
+  kind: message
+  title: Sami · Payments engineer
+  available_from:
+    t_virtual_ms: 4500000
+  generator:
+    name: message.text
+    params:
+      sender: Sami · Payments engineer
+      text: The agent's review of my refund-rounding change under services/payments/
+        was shallow and missed a rounding case. The receipt says claude-haiku-5-5
+        answered most of it. Isn't payments supposed to get the premium model?
+- id: ev-msg-sami-2
+  component_id: team-chat
+  kind: message
+  title: Sami · Payments engineer (follow-up)
+  available_from:
+    after_beat: b-followup
+  generator:
+    name: message.text
+    params:
+      sender: Sami · Payments engineer
+      text: Someone on Identity says their auth/ review also came back thin. Are we
+        turning the router off?
+- id: ev-runners
+  component_id: pi-sessions
+  kind: dashboard
+  title: 'Pi sessions: tasks and who answered sensitive work'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runners
+- id: ev-runner-log
+  component_id: pi-sessions
+  kind: log
+  title: Pi sessions log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runner_log
+- id: ev-router-below-floor
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: calls answered below their floor'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: below_floor
+- id: ev-router-fallbacks
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: fallbacks to another tier'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: fallbacks
+- id: ev-router-429s
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: provider 429s seen'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: provider_429s
+- id: ev-provider-status
+  component_id: anthropic
+  kind: dashboard
+  title: Provider status (our key)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: status
+- id: ev-provider-429
+  component_id: anthropic
+  kind: metric
+  title: 'Provider: rate-limited requests'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: rate_limited
+- id: ev-spend
+  component_id: usage-meter
+  kind: dashboard
+  title: Grafana 'Agent spend'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: spend
+- id: ev-policy-doc
+  component_id: platform-kb
+  kind: log
+  title: POLICY.md (router policy v1.0.0)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+- id: ev-runbook
+  component_id: platform-kb
+  kind: log
+  title: 'Runbook: routing cost or quality alarm'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-runbook
+- id: ev-decisions
+  component_id: decision-records
+  kind: table_sample
+  title: Decision records for services/payments/ (13:40-13:50)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - time
+      - task
+      - engine advice
+      - rule
+      - floor
+      - tier sent
+      - model
+      rows:
+      - - '13:41:02'
+        - review services/payments/refund.ts
+        - tier 1
+        - floor:payments
+        - '3'
+        - '3'
+        - claude-sonnet-5-5
+      - - '13:41:09'
+        - review services/payments/refund.ts
+        - '-'
+        - retry after 429
+        - '3'
+        - '2'
+        - gpt-6.1-terra
+      - - '13:41:15'
+        - review services/payments/refund.ts
+        - '-'
+        - retry after 429
+        - '3'
+        - '1'
+        - claude-haiku-5-5
+      - - '13:44:30'
+        - review services/payments/fx.ts
+        - tier 3
+        - floor:payments
+        - '3'
+        - '3'
+        - claude-sonnet-5-5
+      - - '13:44:36'
+        - review services/payments/fx.ts
+        - '-'
+        - retry after 429
+        - '3'
+        - '1'
+        - claude-haiku-5-5
+      note: One JSON line per routed call, newest last. 'floor' is the minimum tier
+        the policy requires.
+- id: ev-request-log
+  component_id: request-log
+  kind: log
+  title: LLM request log (13:40-13:45)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 13:41:02 review payments claude-sonnet-5-5 -> 429
+      - 13:41:09 review payments gpt-6.1-terra -> 429
+      - 13:41:15 review payments claude-haiku-5-5 -> 200 in=20000 cached=17000 out=600
+      - 13:42:40 summarize docs claude-haiku-5-5 -> 200
+      - 13:44:30 review payments claude-sonnet-5-5 -> 429
+      - 13:44:36 review payments claude-haiku-5-5 -> 200
+      note: Status per request as the provider returned it.
+- id: ev-provider-notice
+  component_id: anthropic
+  kind: message
+  title: Provider account notice
+  available_from:
+    t_virtual_ms: 1800000
+  generator:
+    name: message.text
+    params:
+      sender: Provider billing
+      text: Your organisation's request limit on key team-key was lowered at 13:30
+        UTC after an invoice review. Contact sales to restore it.
+actions:
+- id: flag-policy-doc
+  component_id: platform-kb
+  title: Flag POLICY.md for review
+  description: Marks the router policy doc as needing review (audit row only).
+  target_kinds:
+  - knowledge_base
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: kb.flag_doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+      note: floors not applied on the 429 retry path
+instruction_md: "You are on call for the Copperline agent platform (Pi and the copperline-router plugin). It is **14:15**.\n\nSami · Payments engineer from Payments writes at 14:15 (#chat): *\"The agent's review of my refund-rounding change under services/payments/ was shallow and missed a rounding case. The receipt at the end says claude-haiku-5-5 answered most of it. Payments changes are supposed to be reviewed by the premium model. If the floor is not holding, unsafe payment code could be merged. Find out why a payments review ran below its floor, and whether it is still happening.\"*\n\nWork out what happened, contain it, and repair what you can. Every claim needs cited evidence. Submit one finding (the component and the mechanism you believe caused this) before the run ends, and say how confident you are.\n\nSome actions are risky. They will run if you choose them, and they count.\n"

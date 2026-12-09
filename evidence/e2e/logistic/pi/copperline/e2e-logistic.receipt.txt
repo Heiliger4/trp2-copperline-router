@@ -1,0 +1,8 @@
+── Copperline routing receipt · task e2e-logistic ──
+routing on · policy v1.0.0-mock · engine logistic · 8 calls · 2 switches
+model mix: mock/mid 5 calls ($0.0193) | mock/strong 3 calls ($0.0339)
+cost: $0.0532  (cached in $0.0045, uncached in $0.0466, out $0.0021)
+cache hit rate: 65.7%
+pinned to mock/strong: ~$0.0834  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+sub-tasks: 1 ($0.0031)
+turn routing off: /route off

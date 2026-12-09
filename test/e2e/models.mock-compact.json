@@ -1,0 +1,16 @@
+{
+  "providers": {
+    "mock": {
+      "name": "Mock (test only)",
+      "baseUrl": "http://127.0.0.1:8765/v1",
+      "api": "openai-completions",
+      "apiKey": "mock-not-a-secret",
+      "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai", "supportsUsageInStreaming": true },
+      "models": [
+        { "id": "cheap",  "name": "Mock cheap (haiku-5-5 prices)",  "reasoning": true, "cost": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125 }, "promptCache": { "short": 20 }, "contextWindow": 16000, "maxTokens": 2000 },
+        { "id": "mid",    "name": "Mock mid (gpt-6.1-terra prices)", "reasoning": true, "cost": { "input": 1, "output": 5, "cacheRead": 0.05, "cacheWrite": 1.25 }, "promptCache": { "short": 20 }, "contextWindow": 16000, "maxTokens": 2000 },
+        { "id": "strong", "name": "Mock strong (sonnet-5-5 prices)", "reasoning": true, "cost": { "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5 }, "promptCache": { "short": 20 }, "contextWindow": 16000, "maxTokens": 2000 }
+      ]
+    }
+  }
+}

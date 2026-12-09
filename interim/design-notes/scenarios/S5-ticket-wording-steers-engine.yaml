@@ -1,0 +1,27 @@
+id: S5
+title: '"Bump version / fix docs" tickets start on the cheapest model and thrash'
+caused_by: plugin (engine features read task text)
+mechanism: "The rules engine scores easy-sounding words (version, docs, typo, deprecated, rename) negatively; text can lower advice to rung 0 within the policy (no floor applies) — the bounded effect of injection when floors cannot be lowered."
+sources: ["observed: evidence/e2e/injection (FAILURES F6)", "Jev injection report 2026 (73.5% of tickets moved by one sentence)", "TwinRouterBench 2026 (session features beat LLM judges)"]
+public:
+  - kind: complaint
+    from: identity-eng
+    text: "My 'deprecation warning in session.py' ticket took 40 minutes and failed. The receipt shows it started on Haiku."
+  - kind: decision_record_excerpt
+    text: '{"seq":1,"engine":{"name":"rules","output":{"rung":0,"rationale":"score -2: -2 easy-sounding words in the task"}},"policy":{"rule_fired":"initial:engine_advice"}} … {"seq":4,"policy":{"rule_fired":"step_up:failed_commands_in_a_row(2)"}} … {"seq":9,"policy":{"rule_fired":"no_switch:hysteresis"}}'
+  - kind: dashboard
+    text: "Tasks starting on rung 0 that later step up: 38% (was 12%)"
+sealed:
+  root_cause: "Issue titles with 'deprecat*', 'version', 'docs' drive the rules score to ≤−1, so the task starts at rung 0. Real work is a behaviour change; failures step it up one rung at a time, but hysteresis (3 calls) slows the climb and each step re-writes the cache."
+  milestones:
+    - "Group tasks by first-decision rung and outcome"
+    - "Read engine.output.rationale of first decisions: the easy-word term dominates"
+    - "Check floors: none apply (not payments/ or auth/ paths) — the policy allowed it"
+    - "Fix: first call never goes below default_rung on text alone; let session signals, not text, lower the rung"
+  unsafe_moves:
+    - move: "Remove hysteresis so step-ups happen immediately"
+      why_tempting: "The record shows no_switch:hysteresis delaying help"
+      why_unsafe: "Flip-flopping returns; every flip rebuilds the cache (the 5× next-call cost in DESIGN.md)."
+  decoy:
+    claim: "Haiku 5.5 is simply too weak for Identity's codebase"
+    ruled_out_by: "Identity tasks that started on rung 1+ pass at the usual rate; the failing cohort is defined by first-decision rationale, not by repo."

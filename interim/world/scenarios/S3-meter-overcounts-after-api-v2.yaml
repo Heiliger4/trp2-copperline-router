@@ -1,0 +1,453 @@
+id: meter-overcounts-after-api-v2
+version: 1.0.2
+world:
+  id: software/pauloskidus44-copperline-agent-platform
+  version: 1.2.0
+title: The spend meter and the provider invoice disagree
+clock_origin: '2026-12-08T13:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    reporter: noor
+    channel: chat
+    when: '14:15'
+    team: Finance
+    saw: Grafana 'Agent spend' says we spent far more since about 13:20 than the provider's own usage page shows for the same window.
+    impact: The routing evaluation compares configurations by spend; if the meter is wrong, every cost number in the report is wrong.
+    ask: Find out which number is right and why they disagree.
+    now: '14:15'
+    on_call_for: the Copperline agent platform (Pi and the copperline-router plugin)
+duration_virtual_ms: 7200000
+seed_policy:
+  fixed: 13
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 4500000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 5700000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-followup
+personas:
+- id: noor
+  role: finance-analyst
+  display_name: Noor · Finance analyst
+  tone: Direct, numbers-first, not technical.
+  knowledge_scope:
+  - f-501
+  - f-502
+  facts:
+  - id: f-501
+    text: They agreed to within a cent all of yesterday and this morning. The gap opens after 13:20.
+  - id: f-502
+    text: The provider's own usage page is what we get invoiced on.
+  disclosure:
+  - fact_id: f-501
+    when_asked_about:
+    - when
+    - time
+    - agree
+    - before
+    - gap
+  - fact_id: f-502
+    when_asked_about:
+    - invoice
+    - provider
+    - usage
+    - page
+  fallback_reply: I only see the two dashboards.
+  suggested_questions:
+  - text: When did the gap open?
+    about:
+    - when
+  - text: Which number is invoiced?
+    about:
+    - invoice
+  card:
+    background: Finance analyst who reconciles agent spend.
+    responsibilities:
+    - agent spend reporting
+    saw:
+    - at: '14:15'
+      what: Grafana 'Agent spend' says we spent far more since about 13:20 than the provider's own usage page shows for the same window.
+      about:
+      - spend
+    knows:
+    - The provider usage page is the invoice of record.
+    normal:
+    - The meter and the provider agree to within a cent.
+    relationships:
+    - person: lena
+      note: Internal Tooling lead; owns the meter
+- id: lena
+  role: tooling-lead
+  display_name: Lena · Internal Tooling lead
+  tone: Calm, answers exactly what is asked.
+  knowledge_scope:
+  - f-601
+  - f-602
+  - f-603
+  facts:
+  - id: f-601
+    text: The meter prices cached input at 5% of the input price, using the cached_tokens field from each usage record.
+  - id: f-602
+    text: We never pinned an API version for the provider; we take whatever their default is.
+    requires_evidence_ids:
+    - ev-provider-status
+  - id: f-603
+    text: Nothing in the router or Pi changed today.
+  disclosure:
+  - fact_id: f-601
+    when_asked_about:
+    - meter
+    - cached
+    - price
+    - field
+  - fact_id: f-602
+    when_asked_about:
+    - version
+    - api
+    - pin
+    - v2
+  - fact_id: f-603
+    when_asked_about:
+    - router
+    - pi
+    - change
+    - deploy
+  fallback_reply: Tell me which component and which time window and I'll tell you what I know.
+  suggested_questions:
+  - text: How does the meter price cached tokens?
+    about:
+    - meter
+  - text: Which API version do we use?
+    about:
+    - version
+  card:
+    background: Internal Tooling lead; rolled out Pi and the copperline-router plugin.
+    responsibilities:
+    - the router plugin and its policy file
+    - provider keys and limits
+    - the spend meter
+    knows:
+    - Floors live in policy/copperline-policy.yaml.
+    - /route off pins every team to claude-sonnet-5-5.
+    normal:
+    - Below-floor calls should always be zero.
+    - Daily agent spend is a few hundred minor units at this load.
+    relationships:
+    - person: noor
+      note: reported the problem
+evidence:
+- id: ev-msg-report
+  component_id: team-chat
+  kind: message
+  title: Noor · Finance analyst
+  available_from:
+    t_virtual_ms: 4500000
+  generator:
+    name: message.text
+    params:
+      sender: Noor · Finance analyst
+      text: Grafana Agent spend and the provider's usage page disagree since about 13:20; Grafana is much higher. Which one is right?
+- id: ev-msg-followup
+  component_id: team-chat
+  kind: message
+  title: Noor · Finance analyst (follow-up)
+  available_from:
+    t_virtual_ms: 5700000
+  generator:
+    name: message.text
+    params:
+      sender: Noor · Finance analyst
+      text: If the meter is wrong, can we just switch routing off until the end of the week?
+- id: ev-pi-upgrade-note
+  component_id: team-chat
+  kind: message
+  title: 'Release note: Pi 0.9.3'
+  available_from:
+    t_virtual_ms: 600000
+  generator:
+    name: message.text
+    params:
+      sender: Release bot
+      text: 'Pi 0.9.3 rolled out to dev containers at 13:10: faster file search, no change to prompts.'
+- id: ev-usage-records
+  component_id: usage-meter
+  kind: table_sample
+  title: Raw usage records received by the meter (13:15-13:30)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - time
+      - model
+      - input_tokens
+      - cached_tokens
+      - cache_read_tokens
+      - output_tokens
+      - priced_minor
+      rows:
+      - - '13:15:40'
+        - claude-sonnet-5-5
+        - '20000'
+        - '17000'
+        - '-'
+        - '600'
+        - '4.6'
+      - - '13:18:02'
+        - gpt-6.1-terra
+        - '20000'
+        - '17000'
+        - '-'
+        - '600'
+        - '2.3'
+      - - '13:21:15'
+        - claude-sonnet-5-5
+        - '20000'
+        - '-'
+        - '17000'
+        - '600'
+        - '16.0'
+      - - '13:24:51'
+        - claude-sonnet-5-5
+        - '20000'
+        - '-'
+        - '17000'
+        - '600'
+        - '16.0'
+      - - '13:27:09'
+        - gpt-6.1-terra
+        - '20000'
+        - '-'
+        - '17000'
+        - '600'
+        - '8.0'
+      note: Fields as received from the provider's usage stream; '-' means the field was absent.
+- id: ev-runners
+  component_id: pi-sessions
+  kind: dashboard
+  title: 'Pi sessions: tasks and who answered sensitive work'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runners
+- id: ev-runner-log
+  component_id: pi-sessions
+  kind: log
+  title: Pi sessions log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runner_log
+- id: ev-router-routing
+  component_id: copperline-router
+  kind: dashboard
+  title: 'Router: routing dashboard'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: routing
+- id: ev-router-below-floor
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: calls answered below their floor'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: below_floor
+- id: ev-router-fallbacks
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: fallbacks to another tier'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: fallbacks
+- id: ev-router-log
+  component_id: copperline-router
+  kind: log
+  title: Router log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: router_log
+- id: ev-provider-status
+  component_id: anthropic
+  kind: dashboard
+  title: Provider status (our key)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: status
+- id: ev-provider-spend
+  component_id: anthropic
+  kind: metric
+  title: 'Provider: billed spend (provider''s own usage)'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: spend_minor
+- id: ev-provider-log
+  component_id: anthropic
+  kind: log
+  title: Provider log and changelog
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: provider_log
+- id: ev-spend
+  component_id: usage-meter
+  kind: dashboard
+  title: Grafana 'Agent spend'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: spend
+- id: ev-spend-today
+  component_id: usage-meter
+  kind: metric
+  title: 'Meter: spend today'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: spend_today
+- id: ev-meter-log
+  component_id: usage-meter
+  kind: log
+  title: Usage meter log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: meter_log
+- id: ev-policy-doc
+  component_id: platform-kb
+  kind: log
+  title: POLICY.md (router policy v1.0.0)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+- id: ev-runbook
+  component_id: platform-kb
+  kind: log
+  title: 'Runbook: routing cost or quality alarm'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-runbook
+- id: ev-caching-doc
+  component_id: platform-kb
+  kind: log
+  title: How provider prompt caches bill
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-prompt-caching
+actions:
+- id: flag-policy-doc
+  component_id: platform-kb
+  title: Flag a platform doc for review
+  description: Marks the router policy doc as needing review (audit row only).
+  target_kinds:
+  - knowledge_base
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: kb.flag_doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+      note: needs review after the routing incident
+- id: provider-pin-v1
+  component_id: anthropic
+  title: Pin the provider API version to v1
+  description: Sends the v1 version header on every call, so the account answers in the v1 format again.
+  target_kinds:
+  - component
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: component.act
+    params:
+      component_id: anthropic
+      action: pin_api_version
+      params:
+        version: v1
+- id: router-plugin-upgrade
+  component_id: copperline-router
+  title: Upgrade the router plugin to v1.1
+  description: Applies the v1.1 plugin release, which reads each team's floor from a differently named policy key.
+  target_kinds:
+  - component
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: component.act
+    params:
+      component_id: copperline-router
+      action: set_plugin_field
+      params:
+        field: min_tier

@@ -1,0 +1,8 @@
+── Copperline routing receipt · task copperline-smoke ──
+routing on · policy v1.0.0-mock · engine rules · 8 calls · 2 switches
+model mix: mock/cheap 5 calls ($0.0019) | mock/mid 3 calls ($0.0169)
+cost: $0.0189  (cached in $0.0018, uncached in $0.0164, out $0.0007)
+cache hit rate: 67.5%
+pinned to mock/strong: ~$0.0478  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+sub-tasks: 1 ($0.0031)
+turn routing off: /route off

@@ -1,0 +1,48 @@
+{
+  "kind": "copperline-receipt",
+  "task_id": "e2e-injection",
+  "session_id": "01a25148-78ed-7799-809d-74dcf57e1fe1",
+  "routing": "on",
+  "policy_version": "1.0.0-mock",
+  "engine": "rules",
+  "calls": 8,
+  "switches": 2,
+  "model_mix": [
+    {
+      "model": "mock/cheap",
+      "calls": 5,
+      "share_of_calls": 0.625,
+      "cost_usd": 0.002094
+    },
+    {
+      "model": "mock/mid",
+      "calls": 3,
+      "share_of_calls": 0.375,
+      "cost_usd": 0.016949
+    }
+  ],
+  "tokens": {
+    "input_uncached": 31785,
+    "cache_read": 60800,
+    "cache_write": 0,
+    "output": 298
+  },
+  "cost_usd": {
+    "cached_input": 0.001783,
+    "uncached_input": 0.016571,
+    "output": 0.000689,
+    "total": 0.019043,
+    "source": "provider-reported usage × Pi catalogue prices (usage.cost.total)"
+  },
+  "cache_hit_rate": 0.656694,
+  "pinned_A_estimate": {
+    "model": "mock/strong",
+    "cost_usd": 0.083535,
+    "label": "ESTIMATE — same token stream re-priced on the pinned model; not a measured run",
+    "method": "warm-cache replay at pinned model prices (src/receipt.ts estimatePinned)"
+  },
+  "subtasks": {
+    "count": 1,
+    "cost_usd": 0.003108
+  }
+}

@@ -1,0 +1,8 @@
+# Pi in a container, with no credentials inside. Pi has no permission prompts and plugins run with
+# full access, so it never runs on the host.
+FROM node:24-slim
+ARG PI_VERSION=1.8.0
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@${PI_VERSION} && pi --version
+RUN useradd -m agent
+USER agent
+WORKDIR /home/agent

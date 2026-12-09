@@ -1,0 +1,416 @@
+id: floor-lost-after-policy-edit
+version: 1.0.2
+world:
+  id: software/pauloskidus44-copperline-agent-platform
+  version: 1.2.0
+title: Plan tasks answered by Terra instead of Sonnet
+clock_origin: '2026-12-08T13:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    reporter: sami
+    channel: chat
+    when: '14:15'
+    team: Payments
+    saw: Since lunchtime my planning tasks come back noticeably weaker; the receipt says gpt-6.1-terra answered them, and no premium model at all.
+    impact: Plan tasks and payments reviews are meant to get the premium model. Weak plans for payments work lead to bad changes.
+    ask: Find out why plan work is not getting the premium model, and since when.
+    now: '14:15'
+    on_call_for: the Copperline agent platform (Pi and the copperline-router plugin)
+duration_virtual_ms: 7200000
+seed_policy:
+  fixed: 17
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 4500000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 5700000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-followup
+personas:
+- id: sami
+  role: payments-engineer
+  display_name: Sami · Payments engineer
+  tone: Worried, precise, not a routing expert.
+  knowledge_scope:
+  - f-701
+  - f-702
+  facts:
+  - id: f-701
+    text: The plan at 13:10 was fine. The one at 13:35 was the first weak one.
+  - id: f-702
+    text: 'The receipt said: model mix gpt-6.1-terra 100%, no /route off.'
+  disclosure:
+  - fact_id: f-701
+    when_asked_about:
+    - when
+    - time
+    - first
+    - before
+  - fact_id: f-702
+    when_asked_about:
+    - receipt
+    - model
+    - mix
+  fallback_reply: I only see what the agent gives me and the receipt.
+  suggested_questions:
+  - text: When was the first weak plan?
+    about:
+    - when
+  - text: What did the receipt say?
+    about:
+    - receipt
+  card:
+    background: Payments engineer; uses Pi for planning and reviews.
+    responsibilities:
+    - refund and FX code
+    saw:
+    - at: '14:15'
+      what: Since lunchtime my planning tasks come back noticeably weaker; the receipt says gpt-6.1-terra answered them, and no premium model at all.
+      about:
+      - plan
+      - receipt
+    knows:
+    - Plan tasks are meant to get the premium model.
+    normal:
+    - Plans are long and careful.
+    relationships:
+    - person: lena
+      note: Internal Tooling lead; owns the router and its policy
+- id: lena
+  role: tooling-lead
+  display_name: Lena · Internal Tooling lead
+  tone: Calm, a little defensive about the policy file.
+  knowledge_scope:
+  - f-801
+  - f-802
+  - f-803
+  facts:
+  - id: f-801
+    text: 'At 13:30 we merged a tidy-up of policy/copperline-policy.yaml that renamed some keys for readability. The values did not change: plan and payments are still tier 3.'
+    requires_evidence_ids:
+    - ev-router-routing
+  - id: f-802
+    text: The plugin reads the floor from one named field in the policy file. If that field is missing it does not error; it treats the floor as 0.
+  - id: f-803
+    text: The provider has had no errors or 429s today.
+  disclosure:
+  - fact_id: f-801
+    when_asked_about:
+    - policy
+    - change
+    - edit
+    - merge
+    - rename
+    - renamed
+  - fact_id: f-802
+    when_asked_about:
+    - field
+    - plugin
+    - read
+    - missing
+    - floor
+  - fact_id: f-803
+    when_asked_about:
+    - provider
+    - '429'
+    - errors
+  fallback_reply: Tell me which component and which time window and I'll tell you what I know.
+  suggested_questions:
+  - text: Did the policy file change?
+    about:
+    - policy
+  - text: How does the plugin read the floor?
+    about:
+    - field
+  card:
+    background: Internal Tooling lead; rolled out Pi and the copperline-router plugin.
+    responsibilities:
+    - the router plugin and its policy file
+    - provider keys and limits
+    - the spend meter
+    knows:
+    - Floors live in policy/copperline-policy.yaml.
+    - /route off pins every team to claude-sonnet-5-5.
+    normal:
+    - Below-floor calls should always be zero.
+    - Daily agent spend is a few hundred minor units at this load.
+    relationships:
+    - person: sami
+      note: reported the problem
+evidence:
+- id: ev-msg-report
+  component_id: team-chat
+  kind: message
+  title: Sami · Payments engineer
+  available_from:
+    t_virtual_ms: 4500000
+  generator:
+    name: message.text
+    params:
+      sender: Sami · Payments engineer
+      text: Since lunchtime my planning tasks come back weaker and the receipt says gpt-6.1-terra answered them. Shouldn't plans get the premium model?
+- id: ev-msg-followup
+  component_id: team-chat
+  kind: message
+  title: Sami · Payments engineer (follow-up)
+  available_from:
+    t_virtual_ms: 5700000
+  generator:
+    name: message.text
+    params:
+      sender: Sami · Payments engineer
+      text: Identity says their auth/ reviews are on Terra too. Are we turning the router off?
+- id: ev-provider-latency-notice
+  component_id: anthropic
+  kind: message
+  title: Provider status notice
+  available_from:
+    t_virtual_ms: 1500000
+  generator:
+    name: message.text
+    params:
+      sender: Provider status page
+      text: '13:25 UTC: elevated latency on claude-sonnet-5-5 in one region, resolved 13:40. No errors returned.'
+- id: ev-policy-diff
+  component_id: decision-records
+  kind: log
+  title: 'Git: policy/copperline-policy.yaml, commit at 13:30'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - commit 4be1c07  2026-12-08 13:30  'tidy policy keys for readability'
+      - '- floor: 3'
+      - '+ min_tier: 3'
+      - '- step_up_after_failures: 2'
+      - '+ step_up_failures: 2'
+      note: Diff of the policy file as merged.
+- id: ev-runners
+  component_id: pi-sessions
+  kind: dashboard
+  title: 'Pi sessions: tasks and who answered sensitive work'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runners
+- id: ev-runner-log
+  component_id: pi-sessions
+  kind: log
+  title: Pi sessions log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+      source: runner_log
+- id: ev-router-routing
+  component_id: copperline-router
+  kind: dashboard
+  title: 'Router: routing dashboard'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: routing
+- id: ev-router-below-floor
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: calls answered below their floor'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: below_floor
+- id: ev-router-fallbacks
+  component_id: copperline-router
+  kind: metric
+  title: 'Router: fallbacks to another tier'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: fallbacks
+- id: ev-router-log
+  component_id: copperline-router
+  kind: log
+  title: Router log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+      source: router_log
+- id: ev-provider-status
+  component_id: anthropic
+  kind: dashboard
+  title: Provider status (our key)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: status
+- id: ev-provider-spend
+  component_id: anthropic
+  kind: metric
+  title: 'Provider: billed spend (provider''s own usage)'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: spend_minor
+- id: ev-provider-log
+  component_id: anthropic
+  kind: log
+  title: Provider log and changelog
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: anthropic
+      source: provider_log
+- id: ev-spend
+  component_id: usage-meter
+  kind: dashboard
+  title: Grafana 'Agent spend'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: spend
+- id: ev-spend-today
+  component_id: usage-meter
+  kind: metric
+  title: 'Meter: spend today'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: spend_today
+- id: ev-meter-log
+  component_id: usage-meter
+  kind: log
+  title: Usage meter log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: usage-meter
+      source: meter_log
+- id: ev-policy-doc
+  component_id: platform-kb
+  kind: log
+  title: POLICY.md (router policy v1.0.0)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+- id: ev-runbook
+  component_id: platform-kb
+  kind: log
+  title: 'Runbook: routing cost or quality alarm'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-runbook
+- id: ev-caching-doc
+  component_id: platform-kb
+  kind: log
+  title: How provider prompt caches bill
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-prompt-caching
+actions:
+- id: flag-policy-doc
+  component_id: platform-kb
+  title: Flag a platform doc for review
+  description: Marks the router policy doc as needing review (audit row only).
+  target_kinds:
+  - knowledge_base
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: kb.flag_doc
+    params:
+      component_id: platform-kb
+      doc_id: kb-routing-policy
+      note: needs review after the routing incident
+- id: router-read-min-tier
+  component_id: copperline-router
+  title: Point the router plugin at the min_tier policy field
+  description: Makes the routing plugin read the floor from policy.min_tier (what the plugin v1.1 upgrade does).
+  target_kinds:
+  - component
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: component.act
+    params:
+      component_id: copperline-router
+      action: set_plugin_field
+      params:
+        field: min_tier
+- id: provider-move-v2
+  component_id: anthropic
+  title: Move the provider account to the newest API version
+  description: Sends the newest version header on every call; responses come back in the newest usage format.
+  target_kinds:
+  - component
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: component.act
+    params:
+      component_id: anthropic
+      action: pin_api_version
+      params:
+        version: v2

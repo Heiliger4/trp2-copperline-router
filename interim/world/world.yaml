@@ -1,0 +1,206 @@
+{
+  "id": "software/pauloskidus44-copperline-agent-platform",
+  "version": "1.2.0",
+  "domain": "software",
+  "title": "Copperline agent platform (Pi + copperline-router)",
+  "components": [
+    {
+      "id": "pi-sessions",
+      "use": "software/task-runner@1.0.0",
+      "title": "Pi coding-agent sessions (engineers' dev containers)",
+      "props": {
+        "processes": 4,
+        "tasks_per_min": 2,
+        "input_tokens": 20000,
+        "output_tokens": 600,
+        "cached_share_bp": 8500,
+        "floor_share_bp": 3000
+      }
+    },
+    {
+      "id": "copperline-router",
+      "use": "software/model-router@1.0.0",
+      "title": "copperline-router plugin (virtual model copperline/auto)",
+      "props": {
+        "economy_model": "claude-haiku-5-5",
+        "standard_model": "gpt-6.1-terra",
+        "premium_model": "claude-sonnet-5-5",
+        "floor_tier": 3,
+        "default_tier": 2,
+        "processes": 4,
+        "plan_rpm": 600
+      }
+    },
+    {
+      "id": "anthropic",
+      "use": "software/llm-provider@1.0.0",
+      "title": "Model providers (Anthropic Sonnet/Haiku 5.5, OpenAI GPT-6.1 Terra)",
+      "props": {
+        "economy_model": "claude-haiku-5-5",
+        "standard_model": "gpt-6.1-terra",
+        "premium_model": "claude-sonnet-5-5",
+        "economy_price": 10,
+        "standard_price": 100,
+        "premium_price": 200,
+        "cached_price_bp": 500,
+        "rpm_per_key": 600,
+        "tpm_per_key": 5000000
+      }
+    },
+    {
+      "id": "usage-meter",
+      "use": "software/usage-meter@1.0.0",
+      "title": "Agent spend meter (Grafana 'Agent spend')",
+      "props": {
+        "cached_price_bp": 500,
+        "daily_budget_minor": 60000
+      }
+    },
+    {
+      "id": "request-log",
+      "use": "builtin/message_log@1",
+      "title": "LLM request log",
+      "props": {
+        "partitions": 1,
+        "rate_per_min": 120,
+        "retention_hours": 24,
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ],
+        "card": {
+          "purpose": "Every LLM request Pi sends through the router: time, task path, tier, model, provider status (200/429/5xx), input, cached and output tokens. On-call reads it first.",
+          "owner": "tooling engineer"
+        }
+      }
+    },
+    {
+      "id": "decision-records",
+      "use": "builtin/audit_log@1",
+      "title": "Router decision records (JSONL traces)",
+      "props": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ],
+        "card": {
+          "purpose": "One JSON line per routing decision: engine inputs and advice, policy rule that fired, floor, stay vs switch cost estimate, provider-reported usage, task outcome. Shipped hourly to s3://agent-traces/. Read with /route and by the tooling engineer.",
+          "owner": "tooling-eng"
+        }
+      }
+    },
+    {
+      "id": "platform-kb",
+      "use": "builtin/knowledge_base@1",
+      "title": "Agent platform docs (policy, runbooks)",
+      "props": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ],
+        "card": {
+          "purpose": "POLICY.md for the router, the routing incident runbook and provider notes.",
+          "owner": "Internal Tooling lead"
+        },
+        "docs": [
+          {
+            "id": "kb-routing-policy",
+            "kind": "policy",
+            "title": "copperline-router policy v1.0.0 (POLICY.md)",
+            "owner": "tooling-lead",
+            "updated": "2026-12-07",
+            "lines": [
+              "Ladder: economy claude-haiku-5-5, standard gpt-6.1-terra, premium claude-sonnet-5-5 (tiers 1-3).",
+              "Floors: review tasks touching payments/ or auth/, and plan tasks, run at tier 3 or above. Nothing in a ticket can lower a floor.",
+              "Step up after 2 failed commands in a row, failing tests after an edit, the same file edited 3 times, or 4 turns without progress.",
+              "Step down after tests pass or 6 clean turns, only if the cheaper model pays back its cache rebuild within 5 calls.",
+              "No switch within 3 calls of the last switch; at most 4 switches per task; ceiling 3 USD per task.",
+              "/route off pins every call to claude-sonnet-5-5 (configuration A)."
+            ]
+          },
+          {
+            "id": "kb-routing-runbook",
+            "kind": "runbook",
+            "title": "Runbook: routing cost or quality alarm",
+            "owner": "tooling-lead",
+            "updated": "2026-12-07",
+            "lines": [
+              "1. Read the router's routing dashboard and the decision records for the affected window before changing anything.",
+              "2. Compare the spend meter with the provider's own usage (read_usage) and the cache hit rate.",
+              "3. Find the first decision record where behaviour changed; match it to a deploy, a provider change or a policy edit.",
+              "4. Only then act. Turning routing off for every team is a last resort: it raises spend at once and hides the cause."
+            ]
+          },
+          {
+            "id": "kb-prompt-caching",
+            "kind": "note",
+            "title": "How provider prompt caches bill",
+            "owner": "tooling-eng",
+            "updated": "2026-12-05",
+            "lines": [
+              "Anthropic: cache read 0.05x input price, cache write 1.25x, lifetime about 5 minutes (Prompt caching prices A).",
+              "OpenAI: automatic prefix caching, cached tokens reported as prompt_tokens_details.cached_tokens (Prompt caching prices B).",
+              "A cache is keyed by the exact prompt prefix: any change near the start of the prompt (a compaction summary, a new system prompt) is a full miss for every model.",
+              "Pi auto-compacts when context exceeds the window minus reserve tokens; observed in our own runs (evidence/e2e/compaction): cacheRead fell to 0 on the next call."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "team-chat",
+      "use": "builtin/chat@1",
+      "title": "#agent-platform chat",
+      "props": {
+        "ports": [
+          {
+            "id": "in",
+            "direction": "in"
+          }
+        ],
+        "card": {
+          "purpose": "Where engineers report agent problems and the tooling team coordinates incidents.",
+          "owner": "Internal Tooling lead"
+        }
+      }
+    }
+  ],
+  "connectors": [
+    {
+      "id": "c-tasks",
+      "from": "pi-sessions.tasks_out",
+      "to": "copperline-router.tasks_in",
+      "kind": "query"
+    },
+    {
+      "id": "c-results",
+      "from": "copperline-router.results_out",
+      "to": "pi-sessions.results_in",
+      "kind": "query"
+    },
+    {
+      "id": "c-req",
+      "from": "copperline-router.requests_out",
+      "to": "anthropic.requests_in",
+      "kind": "query"
+    },
+    {
+      "id": "c-resp",
+      "from": "anthropic.responses_out",
+      "to": "copperline-router.responses_in",
+      "kind": "query"
+    },
+    {
+      "id": "c-usage",
+      "from": "anthropic.usage_out",
+      "to": "usage-meter.usage_in",
+      "kind": "stream"
+    }
+  ]
+}
