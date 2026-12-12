@@ -1,0 +1,48 @@
+{
+  "kind": "copperline-receipt",
+  "task_id": "01a26ada-e8dc-7138-9295-ec4999ecd7bc",
+  "session_id": "01a26ada-e8dc-7138-9295-ec4999ecd7bc",
+  "routing": "on",
+  "policy_version": "1.4.0",
+  "engine": "rules",
+  "calls": 125,
+  "switches": 4,
+  "model_mix": [
+    {
+      "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "calls": 54,
+      "share_of_calls": 0.432,
+      "cost_usd": 0
+    },
+    {
+      "model": "google/gemini-3.5-flash-lite",
+      "calls": 71,
+      "share_of_calls": 0.568,
+      "cost_usd": 0.201999
+    }
+  ],
+  "tokens": {
+    "input_uncached": 388595,
+    "cache_read": 4240034,
+    "cache_write": 0,
+    "output": 19680
+  },
+  "cost_usd": {
+    "cached_input": 0.108193,
+    "uncached_input": 0.09723,
+    "output": 0.012462,
+    "total": 0.201999,
+    "source": "provider-reported usage × Pi catalogue prices (usage.cost.total)"
+  },
+  "cache_hit_rate": 0.916045,
+  "pinned_A_estimate": {
+    "model": "google/gemini-3.5-flash-lite",
+    "cost_usd": 0.261291,
+    "label": "ESTIMATE — same token stream re-priced on the pinned model; not a measured run",
+    "method": "warm-cache replay at pinned model prices (src/receipt.ts estimatePinned)"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "e5c9703a-e525-4643-b095-b9971edad091",
+    "started_at": "2026-12-12T19:09:41.588020",
+    "updated_at": "2026-12-12T19:25:32.212293",
+    "finished_at": "2026-12-12T19:25:32.212293",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__copperline/auto__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "nesquena__hermes-webui-330_inter__hJJpoNK"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1141203,
+        "n_cache_tokens": 927845,
+        "n_output_tokens": 7934,
+        "cost_usd": 0.07260913
+    }
+}

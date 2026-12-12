@@ -1,0 +1,7 @@
+── Copperline routing receipt · task 01a26a93-e9e0-70ce-b07a-26691e667ec8 ──
+routing on · policy v1.3.0 · engine rules · 157 calls · 4 switches
+model mix: google/gemini-3.5-flash-lite 157 calls ($0.3292)
+cost: $0.3292  (cached in $0.1372, uncached in $0.1685, out $0.0235)
+cache hit rate: 89.1%
+pinned to google/gemini-3.5-flash-lite: ~$0.2160  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+turn routing off: /route off

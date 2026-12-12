@@ -1,0 +1,42 @@
+Inference credentials: 1 mappings across 1 trials
+pi / native default (1 trials): native authentication; base URL=unknown (configured/default); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command failed
+Classified failed command as NetworkConnectionError (pattern: 'curl: \\(\\d+\\)')
+Trial nesquena__hermes-webui-330_inter__rqwnuzo failed: Command failed (exit 127): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    ... [28016 chars truncated] ...   69.6%##################################################                        69.8%##################################################                        70.0%##################################################                        70.4%##################################################                        70.5%##################################################                        70.7%curl: (56) Recv failure: Connection reset by peer
+
+download from https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz failed
+grep: /root/.nvm/.cache/bin/node-v22.24.0-linux-x64/node-v22.24.0-linux-x64.tar.xz: No such file or directory
+Provided file to checksum does not exist.
+/root/.nvm/nvm.sh: line 2308: TMPDIR: unbound variable
+
+stderr: None
+Collecting main service artifacts
+Trial nesquena__hermes-webui-330_inter__rqwnuzo failed with exception NetworkConnectionError. Retrying in 1.00 seconds...
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && printf '%s' '{"retry":{"enabled":true,"maxRetries":40,"baseDelayMs":15000,"maxAgentDelayMs":120000}}' > /tmp/harbor-pi-agent/settings.json
+Command outputs captured
+Running command: mkdir -p /tmp/copperline/test && chmod 777 /tmp/copperline /tmp/copperline/test
+Command outputs captured
+Running command: chmod -R a+rX /tmp/copperline
+Command outputs captured
+Running command: pi_instruction_81e216db1cd24912a2b7eaf6e903c1f4="$PI_INSTRUCTION_81E216DB1CD24912A2B7EAF6E903C1F4"; unset PI_INSTRUCTION_81E216DB1CD24912A2B7EAF6E903C1F4; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_81e216db1cd24912a2b7eaf6e903c1f4" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model copperline/auto --extension /tmp/copperline/src/index.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Wrote Pi trajectory to runs/Best/Best-20261212T163417Z-nesquena__hermes-webui-330_interface/nesquena__hermes-webui-330_inter__rqwnuzo/agent/trajectory.json
+Collecting main service artifacts
+Not retrying trial because an error is excluded by the retry policy

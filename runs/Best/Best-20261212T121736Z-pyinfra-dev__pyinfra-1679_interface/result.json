@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "f36551bd-ea7d-49ca-b2cf-2d6255448ced",
+    "started_at": "2026-12-12T17:04:36.291122",
+    "updated_at": "2026-12-12T17:49:42.664260",
+    "finished_at": "2026-12-12T17:49:42.664260",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__copperline/auto__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "pyinfra-dev__pyinfra-1679_interf__ZfJe7pK"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 5134802,
+        "n_cache_tokens": 4573286,
+        "n_output_tokens": 9401,
+        "cost_usd": 0.32915587999999996
+    }
+}
