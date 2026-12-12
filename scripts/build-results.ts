@@ -108,7 +108,7 @@ const summary = COLS.map((c) => {
   const prompt = sum((x) => x.input + x.cacheRead + x.cacheWrite);
   const rounds = [...new Set(ts.map((t) => t.stamp))].sort().map((st) => { const r = ts.filter((t) => t.stamp === st); return `${r.filter((t) => t.passed).length}/${r.length}`; }).join(", ");
   return {
-    config: c, finished: ts.length, passed, cut: ts.filter((t) => t.cutShort).length, rounds,
+    config: c, finished: ts.length, covered: new Set(ts.map((t) => matchId(t.task))).size, passed, cut: ts.filter((t) => t.cutShort).length, rounds,
     cost: sum((x) => x.cost), cached: sum((x) => x.costCached), uncached: sum((x) => x.costUncached), out: sum((x) => x.costOutput),
     cacheHit: prompt ? sum((x) => x.cacheRead) / prompt : null,
     medLatency: median(all.filter((x) => x.kind === "call" && x.latencyMs != null).map((x) => x.latencyMs!)),
@@ -176,6 +176,7 @@ Every finished held-out run is counted, across all trials. Runs are never droppe
 
 | Figure | ${summary.map((s) => s.config).join(" | ")} |
 |---|${summary.map(() => "---").join("|")}|
+${row("Held-out tasks with a result (of " + heldIds.length + ")", (s) => `${s.covered} of ${heldIds.length}${s.covered < heldIds.length ? " (missing: " + heldIds.filter((id) => !inScope.some((t) => colKey(t) === s.config && matchId(t.task) === id)).map((i) => i.split("__")[1].split("-")[0]).join(", ") + ")" : ""}`)}
 ${row("Held-out runs finished (all trials)", (s) => String(s.finished))}
 ${row("Tasks passed / runs finished", (s) => `${s.passed} / ${s.finished}`)}
 ${row("Passed per trial (one trial = one pass over the tasks it covers)", (s) => s.rounds)}
@@ -189,6 +190,8 @@ ${row("Cache hit rate (cache read ÷ all prompt tokens)", (s) => (s.cacheHit == 
 ${row("Median latency per LLM call", (s) => (s.medLatency == null ? "—" : (s.medLatency / 1000).toFixed(1) + " s"))}
 ${row("Median wall-clock per task (agent execution)", (s) => (s.medWall == null ? "—" : (s.medWall / 60).toFixed(1) + " min"))}
 ${row("Model/effort switches (all runs)", (s) => String(s.switches))}
+
+${summary.filter((s) => s.covered < heldIds.length).map((s) => `> **${s.config} does not cover every held-out task.** It has no run for ${heldIds.filter((id) => !inScope.some((t) => colKey(t) === s.config && matchId(t.task) === id)).map((i) => `\`${i}\``).join(", ")}: the agent never started (container setup failed repeatedly, see \`runs-infra-errors/\` and KNOWN_GAPS G3). Every held-out task does have a Best result in another column of this table.`).join("\n")}
 
 ## Where Best did worse than A
 ${bestCols.map((bc) => { const w = worseFor(bc.config); return `- **${bc.config}**: ${bc.passed} of ${bc.finished} runs passed, against A's ${S.A ? `${S.A.passed} of ${S.A.finished}` : "n/a"}.${w.length ? " Tasks where A's pass rate was higher: " + w.map((i) => `\`${i}\``).join(", ") + "." : " No task where A's pass rate was higher."}`; }).join("\n") || "- Not yet measured."}

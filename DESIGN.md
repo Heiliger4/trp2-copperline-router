@@ -31,7 +31,7 @@ For the next call with prompt P on model m: **warm** = time since m's last call 
 |---|---|---|
 | `route()` (`index.ts`) | only the model and effort Pi uses for the call | no |
 | `throttle.ts` (`before_provider_request`) | waits before a Google request is sent | no (no byte changes) |
-| `gemini.ts` (`before_provider_request`) | adds a placeholder `thoughtSignature` to function-call parts in the history that have none, only on requests to a Google model. Without it Gemini answers HTTP 400 after a switch from another model. It fired 286 times, always logged as `gemini_signature_patch`. | **adds one metadata field to history parts; no message text, system prompt or tool list changes** |
+| `gemini.ts` (`before_provider_request`) | adds a placeholder `thoughtSignature` to function-call parts in the history that have none, only on requests to a Google model. Without it Gemini answers HTTP 400 after a switch from another model. It fired 286 times, always logged as `gemini_signature_patch`; a unit test asserts the request is otherwise byte-identical. | **adds one metadata field to history parts; no message text, system prompt or tool list changes** |
 | `delegate_subtask` (`index.ts`, `subtask.ts`) | builds the written spec for a child process | sub-tasks only |
 | `delegate_subtask` registration | adds one tool to Best's tool list (about 150 tokens; confound G6) | yes: a tool is added, in Best only |
 

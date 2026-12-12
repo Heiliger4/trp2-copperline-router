@@ -6,6 +6,7 @@ Every finished held-out run is counted, across all trials. Runs are never droppe
 
 | Figure | A | B | Best v1.3.0 | Best v1.4.0 |
 |---|---|---|---|---|
+| Held-out tasks with a result (of 5) | 5 of 5 | 5 of 5 | 5 of 5 | 4 of 5 (missing: fusesoc) |
 | Held-out runs finished (all trials) | 7 | 10 | 5 | 6 |
 | Tasks passed / runs finished | 2 / 7 | 2 / 10 | 0 / 5 | 0 / 6 |
 | Passed per trial (one trial = one pass over the tasks it covers) | 1/5, 1/1, 0/1 | 1/5, 1/5 | 0/5 | 0/2, 0/2, 0/2 |
@@ -19,6 +20,8 @@ Every finished held-out run is counted, across all trials. Runs are never droppe
 | Median latency per LLM call | 15.0 s | 3.9 s | 12.6 s | 6.5 s |
 | Median wall-clock per task (agent execution) | 17.7 min | 7.9 min | 34.3 min | 24.8 min |
 | Model/effort switches (all runs) | 0 | 0 | 17 | 22 |
+
+> **Best v1.4.0 does not cover every held-out task.** It has no run for `olofk__fusesoc-776_interface`: the agent never started (container setup failed repeatedly, see `runs-infra-errors/` and KNOWN_GAPS G3). Every held-out task does have a Best result in another column of this table.
 
 ## Where Best did worse than A
 - **Best v1.3.0**: 0 of 5 runs passed, against A's 2 of 7. Tasks where A's pass rate was higher: `copier-org__copier-2646`.

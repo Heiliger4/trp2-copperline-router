@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T18:10:06.127Z",
+  "generated": "2026-12-12T18:47:45.886Z",
   "heldIds": [
     "nesquena__hermes-webui-330_interface",
     "pyinfra-dev__pyinfra-1679_interface",
@@ -11,6 +11,7 @@
     {
       "config": "A",
       "finished": 7,
+      "covered": 5,
       "passed": 2,
       "cut": 3,
       "rounds": "1/5, 1/1, 0/1",
@@ -26,6 +27,7 @@
     {
       "config": "B",
       "finished": 10,
+      "covered": 5,
       "passed": 2,
       "cut": 0,
       "rounds": "1/5, 1/5",
@@ -41,6 +43,7 @@
     {
       "config": "Best v1.3.0",
       "finished": 5,
+      "covered": 5,
       "passed": 0,
       "cut": 1,
       "rounds": "0/5",
@@ -56,6 +59,7 @@
     {
       "config": "Best v1.4.0",
       "finished": 6,
+      "covered": 4,
       "passed": 0,
       "cut": 2,
       "rounds": "0/2, 0/2, 0/2",
