@@ -1,21 +1,25 @@
-# Memo — model routing for Copperline's coding agents
+# Memo: model routing for Copperline's coding agents
 
-**To:** VP of Engineering · **From:** Internal Tooling · **Date:** 7 December 2026
+**To:** VP of Engineering · **From:** Internal Tooling · **Date:** 12 December 2026
 
-**Recommendation: don't turn routing on for engineers yet.** The router is built, readable and can be switched off, but **we haven't yet measured what it saves or costs on real tasks**. Run the three-way comparison below on the held-out task list first. If it shows lower cost per *passed* task than pinned Sonnet, with no more failed tasks, then pilot it behind `/route on` for one team. If it doesn't, the honest answer is that routing doesn't pay for us, and we keep one pinned model.
+**Recommendation: do not turn routing on for engineers. Keep Pi pinned to one model.** The router is built, readable and can be switched off, but on the five held-out tasks it did not do better than a pinned model: 0 of 11 routed runs passed, against 2 of 7 for the pinned dearest model and 2 of 10 for the pinned cheapest. Five tasks is too few to say routing is *worse*, but nothing here supports a saving. To get an answer, tune the router on other tasks, then run one frozen version on a fresh list with stronger models.
 
-**What it saved and cost on these tasks:** not measured. The held-out list hasn't arrived and the provider keys weren't available, so `RESULTS.md` is empty. Everything we *have* measured used a scripted test model, not a real one. It shows the plumbing works (every routing decision reached the model it chose), and that the router's price estimates matched the reported cost within 0.2% whenever it switched. It says nothing about quality. Published studies warn that routers often add nothing (Scrouting 2026) and that cheap-looking savings can hide failed tasks (TwinRouterBench 2026).
+**What routing saved and cost on these tasks** (reference cost = reported tokens × published prices; actual spend was $0 on free tiers; details in `RESULTS.md`):
 
-**How it decides, in one line:** start on a mid-priced model; move up after real trouble (failed commands, failing tests, the same file edited again and again); move down after recovery, but only if the cheaper model earns back the cost of rebuilding the prompt cache within 5 calls. Payments and auth code never drops below the strong model, whatever the ticket says. All rules are in one file, explained in `POLICY.md`.
+| Configuration | Runs | Passed | Reference cost per run | Cost per passed task |
+|---|---|---|---|---|
+| A: pinned dearest model (Gemini 3.5 Flash-Lite) | 7 | 2 | $0.20 | $0.72 |
+| B: pinned cheapest (Nemotron 3.5 Lightning) | 10 | 2 | $0.03 | $0.17 |
+| Best 1.3.0 (first router) | 5 | 0 | $0.28 | no passes |
+| Best 1.4.0 (revised router) | 6 | 0 | $0.17 | no passes |
 
-**What an engineer will see:**
-- A short status when the model changes.
-- `/route`: the last decisions in plain words, with what staying would have cost.
-- A receipt after every task: which models ran, the cost, the cache hit rate, and an estimate of the cost on pinned Sonnet.
+The first router climbed to its most expensive setting by call 5 on every task and stayed there: 35% more per run than the pinned model, no saving. The revised router uses the cheap model for most calls and costs 16% less per run than A, but passed nothing, so there is no cost per passed task. The cheapest pinned model passed as often as the dearest, which says more about how hard these tasks are for small free models than about routing.
 
-**How to turn it off:** type `/route off`. Pi then uses Claude Sonnet 5.5 for every call, as today. Or start Pi with `COPPERLINE_ROUTER=off`.
+**What an engineer will see**
+- `/route`: the last decisions in plain words, with what staying on the previous model would have cost and what each switch lost.
+- A receipt after every task: which models ran, the cost, the cache hit rate, and an **estimate**, labelled as one, of what staying pinned to the strongest model would have cost.
+- A decision record for every call (`traces/`), including the rule that fired.
 
-**Risks we already know** (details in `KNOWN_GAPS.md`):
-- Ticket wording can make it start too cheap on ordinary code. It recovers after failures, but that wastes calls.
-- Its quality rules are hand-set and haven't been tuned on our work.
-- Harbor's own cost figures leave out sub-task costs, so dashboards must use our receipts.
+**How to turn it off:** type `/route off`. Pi then uses Gemini 3.5 Flash-Lite at medium effort for every call, as without the router. `/route on` resumes. Starting Pi with `COPPERLINE_ROUTER=off` does the same.
+
+**What we are not sure of** (`KNOWN_GAPS.md`): five tasks, one or two trials each; the revised router was changed after we read the first one's held-out traces, so its result is optimistic; sub-tasks and sensitive-path floors never ran on a real task; some runs were cut short by provider errors (counted and marked).

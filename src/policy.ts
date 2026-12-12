@@ -173,7 +173,10 @@ export function decide(policy: Policy, f: SessionFeatures, advice: Suggestion | 
         evaluated.push("no_switch:hysteresis");
         target = cur.rung;
         rule = "no_switch:hysteresis";
-      } else if (target < cur.rung && !rule.startsWith("ceiling")) {
+      } else if (target < cur.rung && !rule.startsWith("ceiling") && policy.ladder[target].model !== cur.model) {
+        // Payback only applies when the cheaper rung is a different model: it has to rebuild the cache. A step down
+        // between two efforts of the SAME model has no price difference, so "payback" can never be positive and the
+        // test would block every such step down forever (v1.3 bug: it kept effort at "high" for 100+ calls).
         const pb = estimate.paybackCalls;
         const limit = policy.step_down.only_if_switch_pays_back_within_calls;
         evaluated.push(`payback=${pb ?? "never"}/${limit}`);

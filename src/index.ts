@@ -17,6 +17,8 @@ import { parse as parseYaml } from "yaml";
 import { estimateCall, estimateSwitch, recordUsage, resetAllCaches } from "./cost.ts";
 import { makeEngine } from "./engines/index.ts";
 import { decide, floorsForPath, validatePolicy } from "./policy.ts";
+import { patchGeminiPayload } from "./gemini.ts";
+import { installThrottle } from "./throttle.ts";
 import { type AssistantCall, buildReceipt, receiptText } from "./receipt.ts";
 import { extractFeatures } from "./signals.ts";
 import { renderSpec, runChild, type SubtaskSpec } from "./subtask.ts";
@@ -70,7 +72,7 @@ export default function copperline(pi: ExtensionAPI) {
     return {
       key,
       provider,
-      prices: m.cost,
+      prices: (policy as any).reference_prices?.[key] ?? m.cost,
       cacheTtlSec: m.promptCache?.short ?? 300,
       // Pi documents supportsMidConvoEffort only for the openai-responses / openai-codex-responses APIs. Pi's catalogue
       // also sets it on Anthropic models, but Anthropic says changing thinking settings invalidates cached messages,
@@ -219,6 +221,16 @@ export default function copperline(pi: ExtensionAPI) {
   }
 
   // After each response: attach the usage the provider actually reported, then write the record.
+  installThrottle(pi, (rec) => trace({ ...rec, ts: iso(Date.now()), task_id: taskId }));
+
+  // Gemini rejects history whose function calls came from another model; add Google's documented placeholder
+  // signature to those calls (only when the request goes to a Google model). Nothing else is changed.
+  pi.on("before_provider_request", (event: any) => {
+    const { patched } = patchGeminiPayload(event?.payload);
+    if (patched > 0) trace({ type: "gemini_signature_patch", ts: iso(Date.now()), task_id: taskId, patched_function_calls: patched });
+    return undefined;
+  });
+
   pi.on("message_end", async (event: any) => {
     const m = event.message;
     if (m?.role !== "assistant") return;

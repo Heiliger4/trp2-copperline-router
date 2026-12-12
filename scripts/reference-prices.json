@@ -1,0 +1,19 @@
+{
+ "_note": "Published reference prices, USD per 1M tokens. Actual spend is $0 (free tiers); reference spend = reported tokens x these prices.",
+ "google/gemini-3.5-flash-lite": {
+  "input": 0.3,
+  "output": 2.5,
+  "cacheRead": 0.03,
+  "cacheWrite": 0,
+  "source": "ai.google.dev/gemini-api/docs/pricing, Gemini 3.5 Flash-Lite paid tier",
+  "checked": "2026-12-12"
+ },
+ "nvidia/nemotron-3.5-lightning-30b-a3b": {
+  "input": 0.05,
+  "output": 0.16,
+  "cacheRead": 0.01,
+  "cacheWrite": 0,
+  "source": "openrouter.ai/api/v1/models, nvidia/nemotron-3.5-lightning (paid variant of the free model)",
+  "checked": "2026-12-12"
+ }
+}

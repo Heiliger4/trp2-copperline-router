@@ -102,7 +102,11 @@ export function extractFeatures(policy: Policy, messages: readonly Msg[], opt: S
           } else failedInARow = 0;
         }
       }
-      turnsNoProgress = progressThisTurn ? 0 : turnsNoProgress + 1;
+      // Before the first edit the agent is reading and searching: that is exploring, not being stuck (v1.3 counted it as
+      // "no progress" and stepped up to the top rung by call 5 on every task). "No progress" now means: it has edited
+      // something and then made no new edit and no passing test run for N turns, or a turn that went wrong.
+      const exploring = editCounts.size === 0 && !troubleThisTurn;
+      turnsNoProgress = progressThisTurn || exploring ? 0 : turnsNoProgress + 1;
       if (idx >= since) cleanTurns = troubleThisTurn ? 0 : cleanTurns + 1;
     }
   });

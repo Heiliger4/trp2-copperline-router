@@ -4,7 +4,7 @@
 #  every rule below is applied AFTER the advice, in the order written here.
 #  Plain-language explanation of every rule: POLICY.md
 # ─────────────────────────────────────────────────────────────────────────────
-version: "1.0.0"
+version: "1.4.0"
 
 # 1. WHICH MODELS ARE ALLOWED, cheapest rung first.
 #    A "rung" is one model at one reasoning effort. Stepping up = one rung higher.
@@ -13,28 +13,35 @@ version: "1.0.0"
 ladder:
   - rung: 0
     name: economy
-    model: anthropic/claude-haiku-5-5
+    model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b   # Pi provider "nvidia", model id "nvidia/nemotron-3.5-lightning-30b-a3b"
     effort: low
   - rung: 1
     name: standard
-    model: openai/gpt-6.1-terra
-    effort: medium
+    model: google/gemini-3.5-flash-lite
+    effort: low
   - rung: 2
     name: frontier
-    model: anthropic/claude-sonnet-5-5
+    model: google/gemini-3.5-flash-lite
     effort: medium
   - rung: 3
     name: frontier-deep
-    model: anthropic/claude-sonnet-5-5
+    model: google/gemini-3.5-flash-lite
     effort: high
+
+# Reference prices, USD per 1M tokens. Both models are used on free tiers (actual spend $0), and Pi's
+# catalogue lists the NVIDIA one at $0, so the router prices switches, and the results script prices runs,
+# at the published prices (scripts/reference-prices.json has sources and check dates).
+reference_prices:
+  nvidia/nvidia/nemotron-3.5-lightning-30b-a3b: { input: 0.05, output: 0.16, cacheRead: 0.01, cacheWrite: 0 }
+  google/gemini-3.5-flash-lite: { input: 0.30, output: 2.50, cacheRead: 0.03, cacheWrite: 0 }
 
 # The model routing falls back to when someone runs "/route off".
 # This is also configuration A in the evaluation.
-pinned_model: anthropic/claude-sonnet-5-5
+pinned_model: google/gemini-3.5-flash-lite
 pinned_effort: medium
 
 # Where a session starts if the engine gives no usable advice.
-default_rung: 1
+default_rung: 0
 
 # 2. MONEY AND TIME
 cost_ceiling_per_task_usd: 3.00     # at 80% of this: no more stepping up (floors still apply)

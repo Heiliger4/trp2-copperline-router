@@ -105,12 +105,29 @@ test("hysteresis blocks a second switch too soon", () => {
 
 test("step down only if it pays back within the policy's horizon", () => {
   const never = () => ({ stay: null as any, switch: null, extraCostOfSwitchNowUsd: 0.05, perCallSavingAfterUsd: 0, paybackCalls: null });
-  const d1 = decide(policy, { ...base, testsPassedAfterFailing: true }, null, pc({ current: policy.ladder[2], estimate: never }));
-  assert.equal(d1.to.rung, 2);
+  // rung 1 -> rung 0 changes model (Gemini -> Nemotron), so the cache must be rebuilt and the payback test applies
+  const d1 = decide(policy, { ...base, testsPassedAfterFailing: true }, null, pc({ current: policy.ladder[1], estimate: never }));
+  assert.equal(d1.to.rung, 1);
   assert.equal(d1.ruleFired, "no_switch:does_not_pay_back");
   const fast = () => ({ stay: null as any, switch: null, extraCostOfSwitchNowUsd: 0.01, perCallSavingAfterUsd: 0.01, paybackCalls: 1 });
-  const d2 = decide(policy, { ...base, testsPassedAfterFailing: true }, null, pc({ current: policy.ladder[2], estimate: fast }));
-  assert.equal(d2.to.rung, 1);
+  const d2 = decide(policy, { ...base, testsPassedAfterFailing: true }, null, pc({ current: policy.ladder[1], estimate: fast }));
+  assert.equal(d2.to.rung, 0);
+});
+
+test("v1.4: stepping down between two efforts of the same model needs no payback", () => {
+  const never = () => ({ stay: null as any, switch: null, extraCostOfSwitchNowUsd: 0.05, perCallSavingAfterUsd: 0, paybackCalls: null });
+  const d = decide(policy, { ...base, testsPassedAfterFailing: true }, null, pc({ current: policy.ladder[3], estimate: never }));
+  assert.equal(d.to.rung, 2);
+  assert.match(d.ruleFired, /^step_down/);
+});
+
+test("v1.4: reading and searching before the first edit is not 'no progress'", () => {
+  const msgs: any[] = [{ role: "user", content: "Fix the bug in lib/parser.py" }];
+  for (let i = 0; i < 8; i++) {
+    msgs.push({ role: "assistant", content: [{ type: "toolCall", id: `c${i}`, name: "read", arguments: { path: `lib/f${i}.py` } }] });
+    msgs.push({ role: "toolResult", toolCallId: `c${i}`, toolName: "read", content: [{ type: "text", text: "ok" }], isError: false });
+  }
+  assert.equal(extractFeatures(policy, msgs).turnsWithoutProgress, 0);
 });
 
 test("cost ceiling: at 80% no step-up; at 100% step to cheapest allowed", () => {
@@ -173,7 +190,7 @@ test("receipt: cache hit rate and the pinned-A estimate are labelled and compute
 
 test("policy file validates and every ladder model is provider/id", () => {
   assert.equal(policy.ladder.length, 4);
-  for (const r of policy.ladder) assert.match(r.model, /^[\w-]+\/[\w.-]+$/);
+  for (const r of policy.ladder) assert.match(r.model, /^[\w-]+\/[\w./-]+$/);
   assert.throws(() => validatePolicy({ version: 1 }));
 });
 
