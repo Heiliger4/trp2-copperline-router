@@ -1,0 +1,42 @@
+{
+  "kind": "copperline-receipt",
+  "task_id": "01a26a18-0035-7123-93ac-2a34cb658bca",
+  "session_id": "01a26a18-0035-7123-93ac-2a34cb658bca",
+  "routing": "on",
+  "policy_version": "1.3.0",
+  "engine": "rules",
+  "calls": 20,
+  "switches": 2,
+  "model_mix": [
+    {
+      "model": "google/gemini-3.5-flash-lite",
+      "calls": 20,
+      "share_of_calls": 1,
+      "cost_usd": 0.102291
+    }
+  ],
+  "tokens": {
+    "input_uncached": 103463,
+    "cache_read": 292496,
+    "cache_write": 0,
+    "output": 24991
+  },
+  "cost_usd": {
+    "cached_input": 0.008775,
+    "uncached_input": 0.031039,
+    "output": 0.062478,
+    "total": 0.102291,
+    "source": "provider-reported usage × Pi catalogue prices (usage.cost.total)"
+  },
+  "cache_hit_rate": 0.738703,
+  "pinned_A_estimate": {
+    "model": "google/gemini-3.5-flash-lite",
+    "cost_usd": 0.080569,
+    "label": "ESTIMATE — same token stream re-priced on the pinned model; not a measured run",
+    "method": "warm-cache replay at pinned model prices (src/receipt.ts estimatePinned)"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

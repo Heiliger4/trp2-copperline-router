@@ -1,0 +1,4 @@
+{"ts":1797086198261,"ev":"before_provider_request","google":true,"keys":["model","contents","config"]}
+{"ts":1797086198262,"ev":"sent","est":42000,"waited":0}
+{"ts":1797086199826,"ev":"before_provider_request","google":true,"keys":["model","contents","config"]}
+{"ts":1797086199826,"ev":"sent","est":3990,"waited":0}

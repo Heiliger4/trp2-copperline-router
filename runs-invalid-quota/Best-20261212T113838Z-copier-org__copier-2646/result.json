@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "bc85eacc-92e1-4cc7-a79f-f25537687bc0",
+    "started_at": "2026-12-12T14:38:45.127318",
+    "updated_at": "2026-12-12T14:41:59.078931",
+    "finished_at": "2026-12-12T14:41:59.078931",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__copperline/auto__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "copier-org__copier-2646__6DzGcXK"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 17611,
+        "n_cache_tokens": 4224,
+        "n_output_tokens": 327,
+        "cost_usd": 0.0015494999999999999
+    }
+}

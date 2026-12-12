@@ -1,0 +1,48 @@
+{
+  "kind": "copperline-receipt",
+  "task_id": "01a269e4-e96d-74c7-ad65-a623cc5d6039",
+  "session_id": "01a269e4-e96d-74c7-ad65-a623cc5d6039",
+  "routing": "on",
+  "policy_version": "1.1.0",
+  "engine": "rules",
+  "calls": 5,
+  "switches": 1,
+  "model_mix": [
+    {
+      "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "calls": 4,
+      "share_of_calls": 0.8,
+      "cost_usd": 0
+    },
+    {
+      "model": "google/gemini-4-hydrogen",
+      "calls": 1,
+      "share_of_calls": 0.2,
+      "cost_usd": 0
+    }
+  ],
+  "tokens": {
+    "input_uncached": 12399,
+    "cache_read": 0,
+    "cache_write": 0,
+    "output": 282
+  },
+  "cost_usd": {
+    "cached_input": 0,
+    "uncached_input": 0.00372,
+    "output": 0.000338,
+    "total": 0,
+    "source": "provider-reported usage × Pi catalogue prices (usage.cost.total)"
+  },
+  "cache_hit_rate": 0,
+  "pinned_A_estimate": {
+    "model": "google/gemini-4-hydrogen",
+    "cost_usd": 0.008949,
+    "label": "ESTIMATE — same token stream re-priced on the pinned model; not a measured run",
+    "method": "warm-cache replay at pinned model prices (src/receipt.ts estimatePinned)"
+  },
+  "subtasks": {
+    "count": 0,
+    "cost_usd": 0
+  }
+}

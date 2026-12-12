@@ -1,0 +1,6 @@
+{"ts":1797086329076,"ev":"before_provider_request","google":true,"keys":["model","contents","config"]}
+{"ts":1797086329076,"ev":"sent","est":42000,"waited":0}
+{"ts":1797086330966,"ev":"before_provider_request","google":true,"keys":["model","contents","config"]}
+{"ts":1797086330966,"ev":"sent","est":3752,"waited":0}
+{"ts":1797086376421,"ev":"before_provider_request","google":true,"keys":["model","contents","config"]}
+{"ts":1797086376421,"ev":"sent","est":5256,"waited":0}

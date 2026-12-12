@@ -1,0 +1,7 @@
+── Copperline routing receipt · task 01a26a0e-b69c-7761-bc6d-acd6e43b85b5 ──
+routing on · policy v1.3.0 · engine rules · 6 calls · 1 switches
+model mix: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b 4 calls ($0.0000) | google/gemini-3.5-flash-lite 2 calls ($0.0015)
+cost: $0.0015  (cached in $0.0000, uncached in $0.0019, out $0.0001)
+cache hit rate: 24.0%
+pinned to google/gemini-3.5-flash-lite: ~$0.0026  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+turn routing off: /route off

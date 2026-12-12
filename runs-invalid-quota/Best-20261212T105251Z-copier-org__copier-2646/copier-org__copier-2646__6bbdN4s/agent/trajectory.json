@@ -1,0 +1,260 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a269e4-e96d-74c7-ad65-a623cc5d6039",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "copperline/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T10:55:40.875Z",
+      "source": "user",
+      "message": "/tmp/copier._vcs.clone... directories er not being deleted after failed update\n### Describe the problem\n\n/tmp/copier._vcs.clone... directories er not being deleted after failed update.\nWe run batch updates of almost 200 subprojects in CI piplines. If it fails a number of times the disk runs full.\nTo do the cleanup outside of copier requires locks because of parallel processes and unknown directory names.\n\n\n### Template\n\nAny template\n\n### To Reproduce\n\nrun `copier update` in a subproject, kill it before it finishes.\n\n\n\n### Logs\n\n```console\n\n```\n\n### Expected behavior\n\ntmp directories are always deleted (optionally left for investigation if an option is provided).\n\n### Screenshots/screencasts/logs\n\n_No response_\n\n### Operating system\n\nLinux\n\n### Operating system distribution and version\n\nFedora, CentOS, RHEL\n\n### Copier version\n\n9.14.3\n\n### Python version\n\n3.12.x,  3.13.11\n\n### Installation method\n\npip+pypi\n\n### Additional context\n\nuv installed also fails",
+      "extra": {
+        "pi_event_id": "a9c51d6d",
+        "pi_parent_id": "58904fac"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T10:55:50.329Z",
+      "source": "agent",
+      "model_name": "copperline/auto",
+      "message": "",
+      "reasoning_content": "The user is reporting an issue with Copier where temporary directories (`/tmp/copier._vcs.clone...`) are not being cleaned up after a failed update. This is causing disk space issues in their CI pipelines where they run batch updates of many subprojects.\n\nLet me first explore the codebase to understand how Copier handles temporary directories and VCS cloning.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c9caa032-8266-41e0-b358-2ff8b5413054",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find /testbed -type f -name \"*.py\" | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c9caa032-8266-41e0-b358-2ff8b5413054",
+            "content": "/testbed/tests/test_empty_suffix.py\n/testbed/tests/test_copy.py\n/testbed/tests/test_tmpdir.py\n/testbed/tests/test_answersfile.py\n/testbed/tests/test_dirty_local.py\n/testbed/tests/test_vcs.py\n/testbed/tests/test_unsafe.py\n/testbed/tests/__init__.py\n/testbed/tests/test_conditional_file_name.py\n/testbed/tests/test_settings.py\n/testbed/tests/test_output.py\n/testbed/tests/demo_legacy_migrations/migrations.py\n/testbed/tests/demo_legacy_migrations/tasks.py\n/testbed/tests/test_updatediff.py\n/testbed/tests/test_legacy_migration.py\n/testbed/tests/test_recopy.py\n/testbed/tests/test_complex_questions.py\n/testbed/tests/test_settings_deprecated.py\n/testbed/tests/test_normal_jinja2.py\n/testbed/tests/test_jinja2_extensions.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2137,
+        "completion_tokens": 116,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 74,
+          "pi_total_tokens": 2253
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "900cf77a",
+        "pi_parent_id": "54d10aad",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-30280c50-d859-43df-babc-423c56360f0a",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T10:55:53.127Z",
+      "source": "agent",
+      "model_name": "copperline/auto",
+      "message": "",
+      "reasoning_content": "Let me explore the structure of the testbed to understand the codebase better.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-bb45ddc6-ae2e-4215-9be2-9b971132e261",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /testbed"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-bb45ddc6-ae2e-4215-9be2-9b971132e261",
+            "content": "total 480\ndrwxrwxrwx 10 root root   4096 May 17  2026 .\ndrwxr-xr-x  1 root root   4096 Dec 12 10:55 ..\ndrwxrwxrwx  2 root root   4096 May 17  2026 .devcontainer\n-rw-r--r--  1 root root    275 May 17  2026 .editorconfig\n-rw-r--r--  1 root root    268 May 17  2026 .envrc\ndrwxrwxrwx  8 root root   4096 May 17  2026 .git\ndrwxrwxrwx  4 root root   4096 May 17  2026 .github\n-rw-r--r--  1 root root    660 May 17  2026 .gitignore\n-rw-r--r--  1 root root    406 May 17  2026 .gitpod.yml\n-rw-r--r--  1 root root   2248 May 17  2026 .pre-commit-config.yaml\n-rw-r--r--  1 root root     40 May 17  2026 .prettierignore\n-rw-r--r--  1 root root     33 May 17  2026 .prettierrc.yml\n-rw-r--r--  1 root root      5 May 17  2026 .python-version\n-rw-r--r--  1 root root    374 May 17  2026 .readthedocs.yml\ndrwxrwxrwx  2 root root   4096 May 17  2026 .vscode\n-rw-r--r--  1 root root  25562 May 17  2026 CHANGELOG.md\n-rw-r--r--  1 root root   8030 May 17  2026 CONTRIBUTING.md\n-rw-r--r--  1 root root   1076 May 17  2026 LICENSE\n-rw-r--r--  1 root root   9681 May 17  2026 README.md\ndrwxrwxrwx  2 root root   4096 May 17  2026 copier\n-rw-r--r--  1 root root    596 May 17  2026 devbox.json\n-rw-r--r--  1 root root   9110 May 17  2026 devbox.lock\n-rw-r--r--  1 root root   1621 May 17  2026 devtasks.py\ndrwxrwxrwx  4 root root   4096 May 17  2026 docs\ndrwxrwxrwx  3 root root   4096 May 17  2026 img\n-rw-r--r--  1 root root   3117 May 17  2026 mkdocs.yml\n-rw-r--r--  1 root root    658 May 17  2026 mkdocs_hooks.py\n-rw-r--r--  1 root root   4839 May 17  2026 pyproject.toml\n-rw-r--r--  1 root root   1466 May 17  2026 renovate.json\ndrwxrwxrwx 21 root root   4096 May 17  2026 tests\n-rw-r--r--  1 root root 317515 May 17  2026 uv.lock",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2447,
+        "completion_tokens": 46,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 2493
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "02137261",
+        "pi_parent_id": "791210a4",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-2815a1c8-32bd-436c-a30d-4f7c7038aa2c",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T10:55:55.020Z",
+      "source": "agent",
+      "model_name": "copperline/auto",
+      "message": "",
+      "reasoning_content": "Let me explore the copier source directory to understand the structure.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-dd86adc1-dfee-418b-a917-942ea8bb0880",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /testbed/copier"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-dd86adc1-dfee-418b-a917-942ea8bb0880",
+            "content": "total 256\ndrwxrwxrwx  2 root root  4096 May 17  2026 .\ndrwxrwxrwx 10 root root  4096 May 17  2026 ..\n-rw-r--r--  1 root root   886 May 17  2026 __init__.py\n-rw-r--r--  1 root root   106 May 17  2026 __main__.py\n-rw-r--r--  1 root root 17364 May 17  2026 _cli.py\n-rw-r--r--  1 root root  1690 May 17  2026 _deprecation.py\n-rw-r--r--  1 root root  4000 May 17  2026 _jinja_ext.py\n-rw-r--r--  1 root root 76803 May 17  2026 _main.py\n-rw-r--r--  1 root root  4746 May 17  2026 _settings.py\n-rw-r--r--  1 root root  2790 May 17  2026 _subproject.py\n-rw-r--r--  1 root root 23332 May 17  2026 _template.py\n-rw-r--r--  1 root root  8954 May 17  2026 _tools.py\n-rw-r--r--  1 root root  3351 May 17  2026 _types.py\n-rw-r--r--  1 root root 22184 May 17  2026 _user_data.py\n-rw-r--r--  1 root root  8167 May 17  2026 _vcs.py\n-rw-r--r--  1 root root   522 May 17  2026 cli.py\n-rw-r--r--  1 root root  6962 May 17  2026 errors.py\n-rw-r--r--  1 root root   540 May 17  2026 jinja_ext.py\n-rw-r--r--  1 root root   676 May 17  2026 main.py\n-rw-r--r--  1 root root     1 May 17  2026 py.typed\n-rw-r--r--  1 root root   930 May 17  2026 settings.py\n-rw-r--r--  1 root root   543 May 17  2026 subproject.py\n-rw-r--r--  1 root root   537 May 17  2026 template.py\n-rw-r--r--  1 root root   528 May 17  2026 tools.py\n-rw-r--r--  1 root root   528 May 17  2026 types.py\n-rw-r--r--  1 root root   540 May 17  2026 user_data.py\n-rw-r--r--  1 root root   522 May 17  2026 vcs.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3464,
+        "completion_tokens": 46,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 13,
+          "pi_total_tokens": 3510
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "cc989422",
+        "pi_parent_id": "74b596c8",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-ace24640-524c-410e-a108-56f4cf80aa88",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T10:55:57.159Z",
+      "source": "agent",
+      "model_name": "copperline/auto",
+      "message": "",
+      "reasoning_content": "The issue mentions `/tmp/copier._vcs.clone...` directories. Let me look at the `_vcs.py` file since it's likely handling the VCS cloning and temp directories.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-a2979498-0178-4c66-8ba7-fd71cc225d57",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/copier/_vcs.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-a2979498-0178-4c66-8ba7-fd71cc225d57",
+            "content": "\"\"\"Utilities related to VCS.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nimport sys\nfrom contextlib import suppress\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory, mkdtemp\nfrom warnings import warn\n\nfrom packaging import version\nfrom packaging.version import InvalidVersion, Version\nfrom plumbum import TF, ProcessExecutionError, colors, local\nfrom plumbum.machines import LocalCommand\n\nfrom ._types import OptBool, OptStrOrPath, StrOrPath\nfrom .errors import DirtyLocalWarning, ShallowCloneWarning\n\nGIT_USER_NAME = \"Copier\"\nGIT_USER_EMAIL = \"copier@copier\"\n\n\nclass _PathStr(str):\n    \"\"\"A string that represents a path.\"\"\"\n\n\ndef get_git(context_dir: OptStrOrPath = None) -> LocalCommand:\n    \"\"\"Gets `git` command, or fails if it's not available.\"\"\"\n    command = local[\"git\"].with_env(\n        GIT_AUTHOR_NAME=GIT_USER_NAME,\n        GIT_AUTHOR_EMAIL=GIT_USER_EMAIL,\n        GIT_COMMITTER_NAME=GIT_USER_NAME,\n        GIT_COMMITTER_EMAIL=GIT_USER_EMAIL,\n    )\n    if context_dir:\n        command = command[\"-C\", context_dir]\n    return command\n\n\ndef get_git_version() -> Version:\n    \"\"\"Get the installed git version.\"\"\"\n    git = get_git()\n\n    return Version(re.findall(r\"\\d+\\.\\d+(?:\\.\\d+)?\", git(\"version\"))[0])\n\n\nGIT_PREFIX = (\"git@\", \"git://\", \"git+\", \"https://github.com/\", \"https://gitlab.com/\")\nGIT_POSTFIX = \".git\"\nREPLACEMENTS = (\n    (re.compile(r\"^gh:/?(.*\\.git)$\"), r\"https://github.com/\\1\"),\n    (re.compile(r\"^gh:/?(.*)$\"), r\"https://github.com/\\1.git\"),\n    (re.compile(r\"^gl:/?(.*\\.git)$\"), r\"https://gitlab.com/\\1\"),\n    (re.compile(r\"^gl:/?(.*)$\"), r\"https://gitlab.com/\\1.git\"),\n)\n\n\ndef is_git_repo_root(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is a git repo root directory.\"\"\"\n    try:\n        return (\n            Path(\n                get_git()(\"-C\", path, \"rev-parse\", \"--show-toplevel\").strip()\n            ).resolve()\n            == Path(path).resolve()\n        )\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_in_git_repo(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is in a git repo directory.\"\"\"\n    try:\n        get_git()(\"-C\", path, \"rev-parse\", \"--show-toplevel\")\n        return True\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_git_shallow_repo(path: StrOrPath) -> bool:\n    \"\"\"Indicate if a given path is a git shallow repo directory.\"\"\"\n    try:\n        return (\n            get_git()(\"-C\", path, \"rev-parse\", \"--is-shallow-repository\").strip()\n            == \"true\"\n        )\n    except (OSError, ProcessExecutionError):\n        return False\n\n\ndef is_git_bundle(path: Path) -> bool:\n    \"\"\"Indicate if a path is a valid git bundle.\"\"\"\n    with suppress(OSError):\n        path = path.resolve()\n    with TemporaryDirectory(prefix=f\"{__name__}.is_git_bundle.\") as dirname:\n        with local.cwd(dirname):\n            get_git()(\"init\")\n            return bool(get_git()[\"bundle\", \"verify\", path] & TF)\n\n\ndef get_repo(url: str) -> str | None:\n    \"\"\"Transform `url` into a git-parseable origin URL.\n\n    Args:\n        url:\n            Valid examples:\n\n            - gh:copier-org/copier\n            - gl:copier-org/copier\n            - git@github.com:copier-org/copier.git\n            - git+https://mywebsiteisagitrepo.example.com/\n            - /local/path/to/git/repo\n            - /local/path/to/git/bundle/file.bundle\n            - ~/path/to/git/repo\n            - ~/path/to/git/repo.bundle\n    \"\"\"\n    for pattern, replacement in REPLACEMENTS:\n        url = re.sub(pattern, replacement, url)\n\n    if url.endswith(GIT_POSTFIX) or url.startswith(GIT_PREFIX):\n        if url.startswith(\"git+\"):\n            return url[4:]\n        if url.startswith(\"https://\") and not url.endswith(GIT_POSTFIX):\n            return \"\".join((url, GIT_POSTFIX))\n        return url\n\n    url_path = Path(url)\n    if url.startswith(\"~\"):\n        url_path = url_path.expanduser()\n\n    if is_git_repo_root(url_path) or is_git_bundle(url_path):\n        return _PathStr(url_path.as_posix())\n\n    return None\n\n\ndef get_latest_tag(url: str, use_prereleases: OptBool = False) -> str:\n    \"\"\"Get latest git tag, sorted by PEP 440.\n\n    Args:\n        url:\n            Git-parseable URL of the repo. As returned by\n            [get_repo][copier.vcs.get_repo].\n        use_prereleases:\n            If `False`, skip prerelease git tags.\n\n    Returns:\n        The latest git tag, or `HEAD` if no valid tags are found.\n    \"\"\"\n    # For local Git repos, `git ls-remote` requires an absolute path to work correctly,\n    # it behaves unexpectedly with some relative paths, especially with parent path\n    # traversal.\n    #\n    # See:\n    # - https://github.com/copier-org/copier/issues/2589\n    # - https://stackoverflow.com/q/59981939\n    if isinstance(url, _PathStr):\n        url = Path(url).resolve().as_posix()\n    git = get_git()\n    all_tags = (\n        tag.split(\"\\t\", 1)[1].removeprefix(\"refs/tags/\")\n        for tag in git(\"ls-remote\", \"--tags\", \"--refs\", url).splitlines()\n    )\n    all_tags = (tag for tag in all_tags if valid_version(tag))\n    if not use_prereleases:\n        all_tags = (tag for tag in all_tags if not version.parse(tag).is_prerelease)\n    sorted_tags = sorted(all_tags, key=version.parse, reverse=True)\n    try:\n        return str(sorted_tags[0])\n    except IndexError:\n        print(\n            colors.warn | \"No git tags found in template; using HEAD as ref\",\n            file=sys.stderr,\n        )\n        return \"HEAD\"\n\n\ndef clone(url: str, ref: str = \"HEAD\") -> str:\n    \"\"\"Clone repo into some temporary destination.\n\n    Includes dirty changes for local templates by copying into a temp\n    directory and applying a wip commit there.\n\n    Args:\n        url:\n            Git-parseable URL of the repo. As returned by\n            [get_repo][copier.vcs.get_repo].\n        ref:\n            Reference to checkout. For Git repos, defaults to `HEAD`.\n    \"\"\"\n    git = get_git()\n    git_version = get_git_version()\n    location = mkdtemp(prefix=f\"{__name__}.clone.\")\n    _clone = git[\"clone\", \"--no-checkout\", url, location]\n    # Faster clones if possible\n    if git_version >= Version(\"2.27\"):\n        if url_match := re.match(\"(file://)?(.*)\", url):\n            file_url = url_match.groups()[-1]\n        else:\n            file_url = url\n        if is_git_shallow_repo(file_url):\n            warn(\n                f\"The repository '{url}' is a shallow clone, this might lead to unexpected \"\n                \"failure or unusually high resource consumption.\",\n                ShallowCloneWarning,\n            )\n        else:\n            _clone = _clone[\"--filter=blob:none\"]\n    _clone()\n    # Include dirty changes if checking out a local HEAD\n    url_abspath = Path(url).absolute()\n    if ref == \"HEAD\" and url_abspath.is_dir():\n        is_dirty = False\n        with local.cwd(url):\n            is_dirty = bool(git(\"status\", \"--porcelain\").strip())\n        if is_dirty:\n            with local.cwd(location):\n                git(\"--git-dir=.git\", f\"--work-tree={url_abspath}\", \"add\", \"-A\")\n                git(\n                    \"--git-dir=.git\",\n                    f\"--work-tree={url_abspath}\",\n                    \"commit\",\n                    \"-m\",\n                    \"Copier automated commit for draft changes\",\n                    \"--no-verify\",\n                    \"--no-gpg-sign\",\n                )\n                warn(\n                    \"Dirty template changes included automatically.\",\n                    DirtyLocalWarning,\n                )\n\n    with local.cwd(location):\n        ## The `git checkout -f <ref>` command doesn't works when repo is local, dirty\n        ## and core.fsmonitor is enabled\n        ## ref: https://github.com/copier-org/copier/issues/1887\n        git(\"-c\", \"core.fsmonitor=false\", \"checkout\", \"-f\", ref)\n        git(\"submodule\", \"update\", \"--checkout\", \"--init\", \"--recursive\", \"--force\")\n\n    return location\n\n\ndef valid_version(version_: str) -> bool:\n    \"\"\"Tell if a string is a valid [PEP 440][] version specifier.\n\n    [PEP 440]: https://peps.python.org/pep-0440/\n    \"\"\"\n    try:\n        version.parse(version_)\n    except InvalidVersion:\n        return False\n    return True",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4351,
+        "completion_tokens": 74,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 40,
+          "pi_total_tokens": 4425
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "51e4ef50",
+        "pi_parent_id": "123fe758",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-30960b57-fac7-4064-9445-b3a0fa540319",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T10:55:59.032Z",
+      "source": "agent",
+      "model_name": "copperline/auto",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "09eae874",
+        "pi_parent_id": "c27966e1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 12399,
+    "total_completion_tokens": 282,
+    "total_cached_tokens": 0,
+    "total_steps": 6,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 143,
+      "pi_total_tokens": 12681
+    }
+  }
+}

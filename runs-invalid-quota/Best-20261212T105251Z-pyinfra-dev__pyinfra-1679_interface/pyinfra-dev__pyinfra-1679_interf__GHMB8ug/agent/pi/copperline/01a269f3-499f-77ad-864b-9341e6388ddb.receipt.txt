@@ -1,0 +1,7 @@
+── Copperline routing receipt · task 01a269f3-499f-77ad-864b-9341e6388ddb ──
+routing on · policy v1.1.0 · engine rules · 1 calls · 0 switches
+model mix: google/gemini-4-hydrogen 1 calls ($0.0000)
+cost: $0.0000  (cached in $0.0000, uncached in $0.0000, out $0.0000)
+cache hit rate: 0.0%
+pinned to google/gemini-4-hydrogen: ~$0.0000  [ESTIMATE — same token stream re-priced on the pinned model; not a measured run]
+turn routing off: /route off

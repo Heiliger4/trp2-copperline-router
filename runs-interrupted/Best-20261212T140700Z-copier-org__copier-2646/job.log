@@ -1,0 +1,25 @@
+Inference credentials: 1 mappings across 1 trials
+pi / native default (1 trials): native authentication; base URL=unknown (configured/default); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && printf '%s' '{"retry":{"enabled":true,"maxRetries":12,"baseDelayMs":10000,"maxAgentDelayMs":60000}}' > /tmp/harbor-pi-agent/settings.json
+Command outputs captured
+Running command: mkdir -p /tmp/copperline/test && chmod 777 /tmp/copperline /tmp/copperline/test
+Command outputs captured
+Running command: chmod -R a+rX /tmp/copperline
+Command outputs captured
+Running command: pi_instruction_6de7d86b182147348904553bc6e717e5="$PI_INSTRUCTION_6DE7D86B182147348904553BC6E717E5"; unset PI_INSTRUCTION_6DE7D86B182147348904553BC6E717E5; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_6de7d86b182147348904553bc6e717e5" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model copperline/auto --extension /tmp/copperline/src/index.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Wrote Pi trajectory to runs/Best/Best-20261212T140700Z-copier-org__copier-2646/copier-org__copier-2646__imdSCpv/agent/trajectory.json
+Trial copier-org__copier-2646__imdSCpv cancelled
+Collecting main service artifacts
