@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "940d3ba8-4b4a-4629-a99b-0eb4c47d1599",
+    "started_at": "2026-12-12T15:10:23.825930",
+    "updated_at": "2026-12-12T15:15:59.683968",
+    "finished_at": "2026-12-12T15:15:59.683968",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__nvidia/nemotron-3.5-lightning-30b-a3b__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "olofk__fusesoc-776_interface__hBUmKsc"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 360833,
+        "n_cache_tokens": 314688,
+        "n_output_tokens": 5295,
+        "cost_usd": null
+    }
+}
